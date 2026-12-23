@@ -1,0 +1,11 @@
+// exact routes drawn from a GPX file, kept on this device
+(()=>{let routes={};try{routes=JSON.parse(localStorage.jalanRoutes||"{}")}catch(e){}
+function km(p){let d=0;for(let i=1;i<p.length;i++){const r=Math.PI/180,[a,b]=p[i-1],[c,e]=p[i],h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((e-b)*r/2)**2;d+=12742*Math.asin(Math.sqrt(h))}return d}
+function svg(p){const k=Math.cos(p[0][0]*Math.PI/180),q=p.map(([a,b])=>[b*k,-a]),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,s=360/(Math.max(w,h)||1),pt=q.map(([a,b])=>[(a-x)*s+(400-w*s)/2,(b-y)*s+(400-h*s)/2]),dot=(v,c)=>`<circle cx="${v[0]}" cy="${v[1]}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+ return `<svg viewBox="0 0 400 400" role="img" aria-label="Trail route, north at top" style="width:100%;max-height:55vh;background:var(--bg);border-radius:20px"><polyline points="${pt.join(" ")}" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${dot(pt[0],"#1f9d55")}${dot(pt[pt.length-1],"#e5484d")}<text x="370" y="28" fill="var(--ink)" font-size="16">N↑</text></svg>`}
+const base=sheet;
+sheet=i=>{base(i);const t=T[i],p=routes[t.n],box=document.createElement("div");
+ box.innerHTML=`<h2>Route map</h2>${p?svg(p)+`<p>${km(p).toFixed(1)} km along this file. Green is the start, red is the end.</p>`:"<p>No route added yet.</p>"}<label class="btn" style="display:inline-block">${p?"Replace":"Add"} GPX route<input type="file" accept=".gpx" hidden></label><p role="alert"></p>`;
+ const d=$("sheet");d.insertBefore(box,d.querySelector("h2"));
+ box.querySelector("input").onchange=async e=>{const msg=box.querySelector('[role="alert"]');try{const x=new DOMParser().parseFromString(await e.target.files[0].text(),"text/xml");let pts=[...x.querySelectorAll("trkpt,rtept")].map(n=>[+n.getAttribute("lat"),+n.getAttribute("lon")]).filter(v=>v[0]&&v[1]);if(pts.length<2)throw 0;
+  const step=Math.ceil(pts.length/1500);pts=pts.filter((v,j)=>j%step==0||j==pts.length-1);routes[t.n]=pts;localStorage.jalanRoutes=JSON.stringify(routes);sheet(i)}catch(z){msg.textContent="Couldn’t read or save a route from that file."}}}})();
