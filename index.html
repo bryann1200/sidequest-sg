@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jalan: Singapore side quests</title>
+<meta name="claude:search" content="A hiking side quest app for Singapore. Browse trail quests, add them to your hikes, mark them done and collect points. It has a sidebar and card gallery layout.">
+<style>
+:root{--bg:#fff;--side:#f4f4f7;--ink:#111114;--mute:#6e6e76;--sel:#e1e1e6;--blue:#1f7a45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#000;--side:#1c1c1e;--ink:#f5f5f7;--mute:#9b9ba3;--sel:#343438;--blue:#5fce8a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#000;--side:#1c1c1e;--ink:#f5f5f7;--mute:#9b9ba3;--sel:#343438;--blue:#5fce8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;gap:24px;padding:12px}
+nav{width:240px;flex:none;background:var(--side);border-radius:28px;padding:16px 12px;align-self:flex-start;position:sticky;top:12px}
+nav h2{font-size:18px;margin:20px 12px 6px}
+nav button{display:flex;justify-content:space-between;width:100%;border:0;background:none;color:inherit;font:inherit;padding:12px;border-radius:999px;cursor:pointer;text-align:left}
+nav button[aria-pressed=true]{background:var(--sel);color:var(--blue);font-weight:600}
+nav span{color:var(--mute)}
+main{flex:1;min-width:0}
+h1{font-size:40px;margin:20px 0 4px;letter-spacing:-.02em}
+p{margin:0 0 18px;color:var(--mute)}
+input{width:100%;max-width:420px;font:inherit;padding:12px 18px;border-radius:999px;border:0;background:var(--side);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:20px}
+.card{border-radius:24px;padding:14px;min-height:170px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,color-mix(in srgb,var(--c),#fff 18%),var(--c))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;font-size:32px}
+.card button{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff40;color:#fff;font-size:22px;cursor:pointer}
+.card b{display:block;font-size:17px;line-height:1.25;text-shadow:0 1px 2px #0005}
+.card small{display:block;margin-top:4px;text-shadow:0 1px 2px #0006}
+.done{opacity:.55}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:640px){body{flex-direction:column;gap:4px}nav{position:static;width:100%;display:flex;overflow-x:auto;padding:6px;align-self:stretch}nav h2{display:none}nav button{width:auto;white-space:nowrap;gap:8px}h1{font-size:34px}}
+body{min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;pointer-events:none;filter:blur(60px);opacity:.45;animation:drift 14s ease-in-out infinite alternate}
+body::before{background:#3ccf7e;top:-30vmax;left:-20vmax}
+body::after{background:#3aa8ff;bottom:-35vmax;right:-20vmax;animation-delay:-7s}
+@keyframes drift{to{transform:translate(18vw,12vh) scale(1.2)}}
+nav,input,.card,#g>p{background-color:color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:1px solid #ffffff55;box-shadow:inset 0 1px 1px #ffffffaa,inset 0 -8px 20px #ffffff1f,0 10px 30px #0002}
+#g>p{grid-column:1/-1;border-radius:28px;padding:32px;text-align:center}
+nav button{transition:transform .5s cubic-bezier(.3,2.2,.5,1)}
+nav button:active{transform:scale(1.1)}
+nav button[aria-pressed=true]{background:linear-gradient(160deg,#ffffff80,#ffffff20);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #ffffff80,0 4px 14px #0002;animation:jelly .55s ease-out}
+@keyframes jelly{0%{transform:scale(.85,.9)}45%{transform:scale(1.08,.94)}70%{transform:scale(.97,1.04)}}
+input{transition:transform .4s cubic-bezier(.3,2,.5,1)}
+input:focus{transform:scale(1.03)}
+@media(max-width:640px){nav{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:2;border-radius:999px}}
+@media(prefers-reduced-motion:reduce){*,body::before,body::after{animation:none!important;transition:none!important}}
+nav{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+nav button{position:relative;z-index:1}
+nav button[aria-pressed=true]{background:none;box-shadow:none;animation:none}
+.pill{position:absolute;border-radius:999px;pointer-events:none;background:linear-gradient(160deg,#ffffffb0,#ffffff30);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 3px #ffffff90,0 4px 16px #0003;transition:left .35s cubic-bezier(.3,1.5,.5,1),top .35s cubic-bezier(.3,1.5,.5,1),width .35s,height .35s}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill{background:linear-gradient(160deg,#ffffff40,#ffffff14);box-shadow:inset 0 1px 1px #ffffff70,0 4px 16px #0006}}
+:root[data-theme="dark"] .pill{background:linear-gradient(160deg,#ffffff40,#ffffff14)}
+@media(prefers-reduced-motion:reduce){.pill{transition:none}}
+.card{color:var(--ink);gap:10px;min-height:0;background:none;background-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.card b,.card small{text-shadow:none}.card small{color:var(--mute)}
+.card button,.btn{width:auto;height:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;background:var(--blue);color:var(--bg);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px}.pics img{width:72px;height:72px;object-fit:cover;border-radius:14px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+dialog{border:0;border-radius:28px;padding:20px;width:min(420px,92vw);background:var(--side);color:var(--ink)}dialog::backdrop{background:#0006;backdrop-filter:blur(6px)}
+dialog label{display:block;margin:10px 0}dialog input,dialog select,dialog textarea{width:100%;font:inherit;padding:10px 14px;border-radius:16px;background:var(--bg);color:var(--ink);border:0}
+</style></head><body>
+<nav id="nav" aria-label="Sections"></nav>
+<main><input id="q" type="search" placeholder="Search trails" aria-label="Search trails">
+<div class="row" id="f" style="margin-top:8px"><select id="fl" aria-label="Difficulty"><option value="">Difficulty: any</option><option value="Easy">Easy</option><option value="Moderate">Moderate</option><option value="Hard">Hard</option></select><select id="fk" aria-label="Distance"><option value="">Distance: any</option><option value="3">Up to 3 km</option><option value="8">Up to 8 km</option><option value="15">Up to 15 km</option></select><select id="fg" aria-label="Climb"><option value="">Climb: any</option><option value="100">Up to 100 m</option><option value="300">Up to 300 m</option></select></div><h1 id="h"></h1><p id="s"></p><div class="grid" id="g"></div></main>
+<dialog id="sheet" style="width:min(720px,94vw);height:90vh;max-height:90vh"></dialog>
+<dialog id="d"></dialog>
+<script>
+// one example trail; status and weather need live data
+const mk=(n,where,level,km,about,notes)=>({n,where,level,km,about,notes,st:"Check NParks for closures",e:[]});
+const T=[
+mk("Southern Ridges","Mount Faber Park, near HarbourFront MRT","Easy to moderate","About 10 km","Linked parks and elevated walkways, including the Henderson Waves bridge.","Little shade in parts. Start early or late in the day."),
+mk("MacRitchie TreeTop Walk","Windsor Nature Park","Moderate to hard","About 7 km","Forest hike to a 250 m suspension bridge above the canopy. Allow 3 to 4 hours.","Bridge closed Mondays except public holidays. Tue to Fri 9am to 5pm, weekends and holidays 8.30am to 5pm, last entry 4.45pm. Watch for monkeys."),
+mk("Coney Island","West entrance, off Punggol Promenade Nature Walk","Easy, beginner friendly","About 2.5 km one way","Coastal park trail with boardwalks and beach areas.","Open 7am to 7pm. Bring water and insect repellent.")];
+let data={saved:[],log:[],party:[]};try{Object.assign(data,JSON.parse(localStorage.jalan2||"{}"))}catch(e){}
+let view="Trails";
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const save=()=>{try{localStorage.jalan2=JSON.stringify(data);return true}catch(e){return false}};
+const card=h=>`<div class="card">${h}</div>`,empty=t=>`<p>${t}</p>`;
+const photo=t=>t&&((t.media||[]).find(m=>!/^data:video|\.(mp4|mov|webm)$/.test(m))||data.log.filter(x=>x.n==t.n).flatMap(x=>x.pics)[0]);
+const fits=t=>{const l=$("fl").value,k=+$("fk").value,g=+$("fg").value;return(!l||(t.level||"").startsWith(l))&&(!k||parseFloat(String(t.km).replace(/[^\d.]/g,""))<=k)&&(!g||(t.gain&&+t.gain<=g))};
+const hz=t=>(data.haz||[]).filter(x=>x.n==t.n);
+const pop=t=>data.log.filter(x=>x.n==t.n).length+data.party.filter(x=>x.n==t.n).length;
+const trail=(t,i)=>`<button class="card open" data-a="detail" data-i="${i}" style="font:inherit;min-height:${190+60*Math.min(pop(t),3)}px;${pop(t)>=3?"grid-column:1/-1;":""}border-radius:24px;text-align:left;justify-content:flex-end;background:${photo(t)?`linear-gradient(#0002,#000b),url(${photo(t)}) center/cover`:"linear-gradient(150deg,#2f9e63,#14607a)"};color:#fff"><b style="font-size:22px">${esc(t.n)}</b><span>${[t.level,t.km,t.where&&esc(t.where)].filter(Boolean).join(" · ")}</span><span>🚧 ${t.st}</span>${window.wx?`<span>${wx(t)}</span>`:""}${hz(t).length?`<span>⚠️ ${hz(t).length} hazard reported</span>`:""}</button>`;
+function sheet(i){const t=T[i],r=(data.all||[]).filter(x=>x.n==t.n),d=$("sheet");
+ d.innerHTML=`<button class="btn" data-a="close">Close</button><h1>${esc(t.n)}</h1><p>${[t.level,t.km,t.gain&&t.gain+" m climb"].filter(Boolean).join(" · ")}</p>${t.where?`<div>📍 ${esc(t.where)}</div><a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.where+", Singapore")}">Open start point in Maps</a>`:""}<div class="media">${(t.media||[]).map(m=>m.match(/^data:video|\.(mp4|mov|webm)$/)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Trail photo">`).join("")}</div><p></p><div style="white-space:pre-line">${esc(t.about)}</div>${t.high?`<h2>Highlights</h2><div style="white-space:pre-line">${esc(t.high)}</div>`:""}${t.notes?`<h2>Take note</h2><div style="white-space:pre-line">${esc(t.notes)}</div>`:""}<h2>Trail status</h2><div>🚧 ${t.st}</div><h2>Essentials</h2><div>${t.e.join("<br>")}<br>Bring water, sunscreen, insect repellent and a poncho.</div><h2>Weather</h2><p>${window.wx&&wx(t)||"Live forecast unavailable here."} <a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.weather.gov.sg">Check NEA weather</a></p><button class="btn" data-a="offline" data-i="${i}">Save offline card</button><h2>Hazard reports</h2>${hz(t).map(x=>`<p>⚠️ ${esc(x.kind)}, ${x.date}. ${esc(x.note)} ${window.mine&&mine(x)?`<button class="btn" data-a="rmh" data-i="${i}" data-j="${x.id}">Remove</button>`:""}</p>`).join("")||"<p>None on this device.</p>"}<button class="btn" data-a="haz" data-i="${i}">Report hazard</button><h2>Reviews</h2>${r.map(x=>`<p>${"★".repeat(x.stars)} ${x.date}<br>${esc(x.text)} ${window.mine&&mine(x)?`<button class="btn" data-a="rmr" data-i="${i}" data-j="${x.id}">Delete</button>`:""}</p><div class="row pics">${x.pics.map(p=>`<img src="${p}" alt="Hike photo">`).join("")}</div>`).join("")||"<p>No reviews yet.</p>"}<div class="row" style="margin-top:20px"><button class="btn" data-a="invite" data-i="${i}">Create party invite</button><button class="btn" data-a="review" data-i="${i}">Review hike</button><button class="btn" data-a="save" data-i="${i}">${data.saved.includes(t.n)?"Saved ✓":"Save"}</button>${window.can&&can(t)?`<button class="btn" data-a="edit" data-i="${i}">Edit trail</button><button class="btn" data-a="del" data-i="${i}">Delete trail</button>`:""}</div>`;
+ if(!d.open)d.showModal()}
+function draw(){
+ const L=data.log,km=L.reduce((a,x)=>a+x.km,0),k=$("q").value.toLowerCase();
+ $("nav").innerHTML=["Trails","My hikes","Hike log","Party","Badges"].map(v=>`<button data-v="${v}" aria-pressed="${view==v}">${v}</button>`).join("");
+ $("h").textContent=view;
+ $("s").textContent=`${L.length} hikes logged, ${+km.toFixed(1)} km`;
+ let h="";
+ if(view=="Trails"||view=="My hikes")h=(view=="Trails"?`<button class="btn" data-a="add" style="grid-column:1/-1;justify-self:start">＋ Add trail</button>`:"")+([...T].sort((a,b)=>pop(b)-pop(a)).map(t=>{const i=T.indexOf(t);return t.n.toLowerCase().includes(k)&&fits(t)&&(view=="Trails"||data.saved.includes(t.n))?trail(t,i):""}).join("")||empty("No trails here yet."));
+ if(view=="Hike log")h=L.filter(x=>x.n.toLowerCase().includes(k)).map(x=>card(`<div><b>${esc(x.n)}</b><small>${x.date}, ${x.km} km, ${"★".repeat(x.stars)}</small></div><div>${esc(x.text)}</div><div class="row pics">${x.pics.map(p=>`<img src="${p}" alt="Hike photo">`).join("")}</div>`)).join("")||empty("Review a hike with a photo and it appears here.");
+ if(view=="Party")h=data.party.map((x,j)=>plan(x,`<button data-a="see" data-i="${j}">Get share card</button><button data-a="rmp" data-i="${j}">Delete</button>`)).join("")||empty("Open a trail to create an invite.");
+ if(view=="Badges")h=[["🥾","First steps","Log 1 hike",L.length,1],["📸","Trail photographer","Share 5 photos",L.reduce((a,x)=>a+x.pics.length,0),5],["📏","10 km club","Hike 10 km",km,10],["🎉","Party starter","Plan 1 group hike",data.party.length,1]].map(([i,n,d,v,g])=>card(`<div style="font-size:40px;${v>=g?"":"filter:grayscale(1);opacity:.4"}">${i}</div><div><b>${n}</b><small>${d}: ${v>=g?"earned":+v.toFixed(1)+" of "+g}</small></div>`)).join("");
+ $("g").innerHTML=h;
+}
+const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const r=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*r;c.height=im.height*r;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};im.onerror=no;im.src=URL.createObjectURL(f)});
+function open(kind,t){
+ const d=$("d"),review=kind=="review";
+ d.innerHTML=`<form><b>${review?"Review":"Invite friends to"} ${esc(t.n)}</b>${review?`<label>Rating<select name="stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>Distance (km)<input name="km" type="number" min="0.1" step="0.1" required></label><label>How was it?<textarea name="text" rows="3" required></textarea></label><label>Photos (up to 3)<input name="pics" type="file" accept="image/*" multiple required></label>`:`<label>When<input name="when" type="datetime-local" required></label><label>Where to meet<input name="where" maxlength="80" placeholder="e.g. HarbourFront MRT" required></label>`}<p id="err" role="alert"></p><div class="row"><button class="btn">${review?"Share review":"Create invite"}</button><button class="btn" type="button" onclick="d.close()">Cancel</button></div></form>`;
+ d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements;
+  if(review){try{const pics=await Promise.all([...f.pics.files].slice(0,3).map(shrink));data.log.unshift({n:t.n,date:new Date().toLocaleDateString("en-SG"),stars:+f.stars.value,km:+f.km.value,text:f.text.value,pics});if(!save()){data.log.shift();$("err").textContent="Couldn’t save. Try fewer photos.";return}view="Hike log";$("sheet").close()}catch(x){$("err").textContent="Couldn’t read that photo.";return}}
+  else{data.party.unshift({i:T.indexOf(t),n:t.n,when:f.when.value,where:f.where.value});save();view="Party";d.close();draw();showCard(data.party[0]);return}
+  d.close();draw()};
+ d.showModal();
+}
+const nice=w=>new Date(w).toLocaleString("en-SG",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+const plan=(x,btns)=>`<div class="card" style="background:${photo(T.find(t=>t.n==x.n))?`linear-gradient(#0002,#000b),url(${photo(T.find(t=>t.n==x.n))}) center/cover`:"linear-gradient(150deg,#2f9e63,#14607a)"};color:#fff;min-height:190px"><div>🥾 Hike with me</div><div><b style="font-size:24px">${esc(x.n)}</b><div>📍 ${esc(x.where||"To be confirmed")}</div><div>🗓 ${esc(nice(x.when))}</div></div><div class="row">${btns}</div></div>`;
+async function showCard(x){const c=document.createElement("canvas"),g=c.getContext("2d");c.width=1080;c.height=1350;
+ const bg=g.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#2f9e63");bg.addColorStop(1,"#14607a");g.fillStyle=bg;g.fillRect(0,0,1080,1350);g.fillStyle="#fff";
+ let y=170;const line=(text,size,gap)=>{g.font=`${size>50?"bold ":""}${size}px -apple-system,sans-serif`;let row="";for(const ch of text){if(g.measureText(row+ch).width>900){const k=row.lastIndexOf(" ");g.fillText(k>0?row.slice(0,k):row,90,y);row=k>0?row.slice(k+1):"";y+=size*1.2}row+=ch}g.fillText(row,90,y);y+=gap};
+ const t=T.find(t=>t.n==x.n)||T[0],src=photo(t);
+ if(src){const im=new Image();im.crossOrigin="anonymous";im.src=src;try{await im.decode();const k=Math.max(1080/im.width,1350/im.height);g.drawImage(im,(1080-im.width*k)/2,(1350-im.height*k)/2,im.width*k,im.height*k);g.fillStyle="#0008";g.fillRect(0,0,1080,1350);g.fillStyle="#fff"}catch(e){}}
+ line("🥾 Hike with me",48,160);line(x.n,88,150);line("📍 "+(x.where||"To be confirmed"),48,100);line("🗓 "+nice(x.when),48,100);line("📏 "+t.km,48,160);line("Bring water, sunscreen and a poncho.",40,80);line("Are you in? Reply to me!",64,0);
+ const d=$("d");d.innerHTML=`<img src="${c.toDataURL("image/png")}" alt="Invite: ${esc(x.n)}, ${esc(x.where||"")}, ${esc(nice(x.when))}" style="width:100%;border-radius:20px"><p>Press and hold the card to save or share it.</p><form method="dialog"><button class="btn">Done</button></form>`;d.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.v){view=b.dataset.v;draw()}
+ const a=b.dataset.a;if(!a)return;const t=T[b.dataset.i];
+ if(a=="detail"){sheet(b.dataset.i);return}
+ if(["add","del","edit","haz","rmr","rmp","rmh","offline"].includes(a))return;
+ if(a=="close"){$("sheet").close();return}
+ if(a=="see"){showCard(data.party[b.dataset.i]);return}
+ if(a=="save"){const i=data.saved.indexOf(t.n);i<0?data.saved.push(t.n):data.saved.splice(i,1);save();draw();if($("sheet").open)sheet(b.dataset.i)}else open(a,t)});
+$("q").oninput=draw;draw();
+
+// liquid selector that flows with your finger
+const nav=$("nav"),pill=document.createElement("i"),base=draw;
+pill.className="pill";pill.setAttribute("aria-hidden","true");
+let held=null,dragging=false;
+function flow(b){if(!b)return;
+ const moved=pill.dataset.at!=b.dataset.v;pill.dataset.at=b.dataset.v;
+ Object.assign(pill.style,{left:b.offsetLeft+"px",top:b.offsetTop+"px",width:b.offsetWidth+"px",height:b.offsetHeight+"px"});
+ if(dragging&&!matchMedia("(prefers-reduced-motion:reduce)").matches)pill.animate([{transform:"scale(1)"},{transform:"scale(.92,1.25)"},{transform:"scale(1.04,.94)"},{transform:"scale(1)"}],450)}
+const current=()=>nav.querySelector('[aria-pressed="true"]');
+draw=()=>{base();nav.append(pill);pill.offsetWidth;flow(current())};
+$("q").oninput=draw;
+const under=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest("nav button");if(b){held=b;flow(b)}};
+nav.onpointerdown=e=>{dragging=true;held=null;nav.setPointerCapture(e.pointerId);under(e)};
+nav.onpointermove=e=>{if(!dragging&&e.pointerType!="mouse")return;
+ if(dragging){const r=nav.getBoundingClientRect();if(e.clientX>r.right-36)nav.scrollLeft+=8;if(e.clientX<r.left+36)nav.scrollLeft-=8}
+ under(e)};
+nav.onpointerup=()=>{dragging=false;if(held){view=held.dataset.v;draw()}};
+nav.onpointercancel=nav.onpointerleave=()=>{if(dragging&&nav.matches(":active"))return;dragging=false;flow(current())};
+addEventListener("resize",()=>flow(current()));
+draw();
+
+// trails added on this device (IndexedDB holds photos and videos)
+let db=null;
+const req=indexedDB.open("jalan",1);
+req.onupgradeneeded=()=>req.result.createObjectStore("trails",{keyPath:"id"});
+req.onsuccess=()=>{db=req.result;const q=db.transaction("trails").objectStore("trails").getAll();q.onsuccess=()=>{draw()}};
+const read=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+function addForm(old){const d=$("d"),area=(n,l,r="")=>`<label>${l}<textarea name="${n}" rows="3" ${r}></textarea></label>`;
+ d.innerHTML=`<form><b>Add a trail</b><label>Trail name<input name="n" maxlength="60" required></label><label>Location<input name="where" maxlength="80" placeholder="Where it starts" required></label><label>Difficulty<select name="level" required><option value="">Choose one</option><option>Easy, beginner friendly</option><option>Moderate, some experience</option><option>Hard, experienced hikers</option></select></label><label>Distance in km (recommended)<input name="km" type="number" min="0.1" step="0.1"></label><label>Elevation gain in m (optional)<input name="gain" type="number" min="0"></label>${area("about","About the trail","required")}${area("high","Highlights (views, wildlife and more)")}${area("notes","Essential things to note")}<label>Photos and videos (up to 4, videos under 15 MB)<input name="media" type="file" accept="image/*,video/*" multiple></label><p id="err" role="alert"></p><div class="row"><button class="btn">Add trail</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
+ d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,fail=m=>$("err").textContent=m;
+  const n=f.n.value.trim();if(!n)return fail("Give the trail a name.");
+  if(!old&&T.some(t=>t.n.toLowerCase()==n.toLowerCase()))return fail("A trail with that name already exists.");
+  const files=[...f.media.files].slice(0,4);if(files.some(x=>x.type.startsWith("video")&&x.size>15e6))return fail("That video is over 15 MB. Try a shorter clip.");
+  if(!db)return fail("This browser can’t save trails right now.");
+  try{const media=await Promise.all(files.map(x=>x.type.startsWith("video")?read(x):shrink(x)));
+   const t={id:old?old.id:Date.now(),n,where:f.where.value,level:f.level.value,km:f.km.value?f.km.value+" km":"",gain:f.gain.value,about:f.about.value,high:f.high.value,notes:f.notes.value,st:"Status not checked",e:[],media:old&&!media.length?old.media:media};
+   const tx=db.transaction("trails","readwrite");tx.objectStore("trails").put(t);
+   tx.oncomplete=()=>{old?T.splice(T.indexOf(old),1,t):T.push(t);d.close();$("sheet").close();draw()};tx.onerror=tx.onabort=()=>fail("Couldn’t save. Try fewer or smaller files.")}
+  catch(x){fail("Couldn’t read one of those files.")}};
+ if(old){const f=d.querySelector("form").elements;for(const k of["n","where","level","gain","about","high","notes"])f[k].value=old[k]||"";f.km.value=parseFloat(old.km)||"";f.n.readOnly=true}
+ d.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("button"),a=b&&b.dataset.a;
+ if(a=="add")addForm();
+ if(a=="del"){if(b.textContent!="Tap again to delete"){b.textContent="Tap again to delete";return}
+  const t=T[b.dataset.i];db.transaction("trails","readwrite").objectStore("trails").delete(t.id);T.splice(b.dataset.i,1);$("sheet").close();draw()}});
+
+function hazard(i){const d=$("d");d.innerHTML=`<form><b>Report a hazard</b><label>Type<select name="kind"><option>Closure</option><option>Fallen tree</option><option>Monkeys or wildlife</option><option>Slippery or flooded</option><option>Other</option></select></label><label>Details<input name="note" maxlength="120" required></label><div class="row"><button class="btn">Report</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
+ d.querySelector("form").onsubmit=e=>{e.preventDefault();const f=e.target.elements;(data.haz??=[]).unshift({n:T[i].n,kind:f.kind.value,note:f.note.value,date:new Date().toLocaleDateString("en-SG")});save();d.close();draw();sheet(i)};d.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("button"),a=b&&b.dataset.a;if(!a)return;const i=b.dataset.i;
+ if(a=="edit")addForm(T[i]);
+ if(a=="haz")hazard(i);
+ const list={rmr:data.log,rmh:data.haz,rmp:data.party}[a];
+ if(list){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return}list.splice(a=="rmp"?i:b.dataset.j,1);save();draw();if($("sheet").open)sheet(i)}});
+for(const id of["fl","fk","fg"])$(id).onchange=()=>draw();
+</script>
+<style>#f{position:relative;z-index:5}
+#f summary,#f .panel{background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid #ffffff66;box-shadow:inset 0 1px 1px #ffffffaa,inset 0 -6px 16px #ffffff1f,0 10px 30px #0003}
+#f summary{list-style:none;cursor:pointer;border-radius:999px;padding:11px 20px;font-weight:600;transition:transform .25s}#f summary::-webkit-details-marker{display:none}#f summary:active{transform:scale(1.06)}
+#f .panel{position:absolute;top:calc(100% + 8px);left:0;width:min(280px,86vw);border-radius:26px;padding:12px;display:grid;gap:10px;transform-origin:top left;animation:drop .6s ease-out}
+@keyframes drop{0%{opacity:0;transform:translateY(-20px) scale(.7,.5)}40%{opacity:1;transform:translateY(8px) scale(1.04,1.08)}60%{transform:translateY(-5px) scale(.98,.96)}80%{transform:translateY(2px) scale(1.01)}100%{transform:none}}
+#f select{font:inherit;width:100%;padding:11px 14px;border-radius:999px;border:1px solid #ffffff55;background:color-mix(in srgb,var(--bg) 50%,transparent);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#f .panel{animation:none}#f summary{transition:none}}</style>
+<script>
+(()=>{const f=$("f"),box=document.createElement("details"),sum=document.createElement("summary"),panel=document.createElement("div"),clear=document.createElement("button"),sels=[...f.querySelectorAll("select")];
+panel.className="panel";clear.type="button";clear.className="btn";clear.textContent="Clear filters";
+panel.append(...sels,clear);box.append(sum,panel);f.append(box);
+const label=()=>{const n=sels.filter(s=>s.value).length;sum.textContent=`Filter${n?" ("+n+")":""} ▾`};
+sels.forEach(s=>s.addEventListener("change",label));
+clear.onclick=()=>{sels.forEach(s=>s.value="");label();draw()};
+document.addEventListener("pointerdown",e=>{if(!box.contains(e.target))box.open=false});
+const d0=draw;draw=()=>{d0();const show=view=="Trails"||view=="My hikes";f.style.display=show?"":"none";if(!show)box.open=false};
+$("q").oninput=draw;label();draw()})();
+</script>
+<style>
+.gl::before,.gl::after{display:none}
+.gl nav,.gl input#q,.gl .card:not([style]),.gl #g>p,.gl .pill{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#lens{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+</style>
+<canvas id="lens" aria-hidden="true"></canvas>
+<style>body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif!important}
+html body .pill{background:linear-gradient(160deg,#ffffffb0,#ffffff30)!important;box-shadow:inset 0 1px 1px #fff,inset 0 -1px 3px #ffffff90,0 4px 16px #0003!important;transition:left .35s cubic-bezier(.3,1.5,.5,1),top .35s cubic-bezier(.3,1.5,.5,1),width .35s,height .35s!important}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) body .pill{background:linear-gradient(160deg,#ffffff40,#ffffff14)!important;box-shadow:inset 0 1px 1px #ffffff70,0 4px 16px #0006!important}}
+html[data-theme="dark"] body .pill{background:linear-gradient(160deg,#ffffff40,#ffffff14)!important}
+@media(prefers-reduced-motion:reduce){html body .pill{transition:none!important}}</style>
+<style>body::before,body::after{animation:none!important}nav button,nav button:active{transition:none;transform:none}.pill{transition:left .28s cubic-bezier(.25,.8,.25,1),top .28s cubic-bezier(.25,.8,.25,1),width .28s,height .28s!important}.gl .pill{box-shadow:inset 0 1px 1px #fff9,0 4px 14px #0002}@media(prefers-reduced-motion:reduce){.pill{transition:none!important}}
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.media>*{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}.media>video{object-fit:contain;background:#000}</style>
+<script>
+(()=>{
+const c=document.getElementById("lens"),gl=c.getContext("webgl");if(!gl)return;
+const N=12,fs=`precision highp float;
+uniform vec2 res,light;uniform float t,dark;uniform vec4 box[${N}];uniform float rad[${N}];
+vec3 bg(vec2 p){vec2 u=p/max(res.x,res.y);
+ vec3 col=mix(vec3(.95,.97,.96),vec3(.03,.05,.05),dark);
+ col=mix(col,vec3(.2,.82,.5),.7*smoothstep(.55,0.,length(u-vec2(.18+.12*sin(t*.3),.2+.1*cos(t*.23)))));
+ col=mix(col,vec3(.2,.62,1.),.7*smoothstep(.55,0.,length(u-vec2(.75+.1*cos(t*.27),.65+.12*sin(t*.31)))));
+ col=mix(col,vec3(1.,.7,.3),.55*smoothstep(.35,0.,length(u-vec2(.6+.15*sin(t*.19),.12))));
+  float h=u.y*14.+sin(u.x*9.)+.6*sin(u.x*21.-u.y*11.);
+ float line=smoothstep(.12,0.,abs(fract(h)-.5));
+ return mix(col,mix(vec3(.05,.4,.25),vec3(.5,1.,.75),dark),line*.22);}
+void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec3 col=bg(p);
+ for(int i=0;i<${N};i++){vec4 b=box[i];if(b.z<=0.)continue;float r=min(rad[i],min(b.z,b.w)*.5);
+  vec2 q=p-b.xy-b.zw*.5,k=abs(q)-b.zw*.5+r;
+  float d=length(max(k,0.))+min(max(k.x,k.y),0.)-r;if(d>0.)continue;
+  vec2 n=(k.x>0.&&k.y>0.)?normalize(k):(k.x>k.y?vec2(1,0):vec2(0,1));n*=sign(q);
+  float edge=pow(1.-clamp(-d/min(28.,min(b.z,b.w)*.5),0.,1.),2.);
+  vec2 o=-n*edge*46.;
+  col=vec3(bg(p+o*1.18).r,bg(p+o).g,bg(p+o*.82).b);
+  col=mix(col,vec3(1.-dark),.16);
+  float s=abs(dot(n,normalize(light-p)));
+  col+=smoothstep(-3.,0.,d)*(.25+.75*s*s*s)+edge*pow(s,8.)*.25;}
+ gl_FragColor=vec4(col,1);}`;
+const pr=gl.createProgram();
+for(const [type,src] of [[gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s)}
+gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),ur=U("res"),ul=U("light"),ut=U("t"),ud=U("dark"),ub=U("box"),uq=U("rad");
+document.documentElement.classList.add("gl");document.body.classList.add("gl");
+let lx=innerWidth*.3,ly=0;addEventListener("pointermove",e=>{lx=e.clientX;ly=e.clientY});
+const still=matchMedia("(prefers-reduced-motion:reduce)"),box=new Float32Array(N*4),rad=new Float32Array(N);
+function frame(ms){
+ const w=innerWidth,h=innerHeight,s=Math.min(devicePixelRatio||1,1.5);
+ if(c.width!=Math.round(w*s)||c.height!=Math.round(h*s)){c.width=Math.round(w*s);c.height=Math.round(h*s);gl.viewport(0,0,c.width,c.height)}
+ box.fill(0);let i=0;
+ for(const el of document.querySelectorAll("nav,#q,#g>.card,#g>p,.pill")){const r=el.getBoundingClientRect();if(i>=N||r.bottom<0||r.top>h||!r.width)continue;
+  box.set([r.left*s,r.top*s,r.width*s,r.height*s],i*4);rad[i]=(el.matches(".pill,#q")?999:28)*s;i++}
+ const rgb=getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255];
+ gl.uniform2f(ur,c.width,c.height);gl.uniform2f(ul,lx*s,ly*s);gl.uniform1f(ut,0);gl.uniform1f(ud,+rgb[0]<128?1:0);
+ gl.uniform4fv(ub,box);gl.uniform1fv(uq,rad);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// NEA 2-hour forecast: works once the app is hosted where it may call data.gov.sg
+let forecast={};
+const AREA={"Southern Ridges":"Bukit Merah","MacRitchie TreeTop Walk":"Central Water Catchment","Coney Island":"Punggol"};
+function wx(t){const f=forecast[AREA[t.n]];return f?`⛅ Next 2 hours: ${esc(f)}`:""}
+fetch("https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast").then(r=>r.json()).then(j=>{for(const x of j.data.items[0].forecasts)forecast[x.area]=x.forecast;draw()}).catch(()=>{});
+// offline card: a picture of the trail essentials to keep in Photos
+function offlineCard(t){const c=document.createElement("canvas"),g=c.getContext("2d");c.width=1080;c.height=1600;g.fillStyle="#14462f";g.fillRect(0,0,1080,1600);g.fillStyle="#fff";let y=120;
+ const put=(text,size=40)=>{g.font=`${size>40?"bold ":""}${size}px -apple-system,sans-serif`;let row="";for(const word of String(text).split(/\s+/)){const next=row?row+" "+word:word;if(row&&g.measureText(next).width>920){g.fillText(row,80,y);y+=size*1.3;row=word}else row=next}g.fillText(row,80,y);y+=size*2.2};
+ put(t.n,68);put("📍 "+(t.where||"Location not given"));put([t.level,t.km,t.gain&&t.gain+" m climb"].filter(Boolean).join(" · "));put(t.about||"");if(t.notes)put("Take note: "+t.notes);put("Bring water, sunscreen, repellent and a poncho.");put("Emergency: 995",56);
+ const d=$("d");d.innerHTML=`<img src="${c.toDataURL("image/png")}" alt="Offline card for ${esc(t.n)}" style="width:100%;border-radius:20px"><p>Press and hold to save it to your photos.</p><form method="dialog"><button class="btn">Done</button></form>`;d.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest('button[data-a="offline"]');if(b)offlineCard(T[b.dataset.i])});
+</script>
+<script>
+// run the bounce from script so it replays on every tap
+(()=>{const box=document.querySelector("#f details");if(!box)return;const panel=box.querySelector(".panel"),sum=box.querySelector("summary");panel.style.animation="none";
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+sum.addEventListener("click",()=>{if(!still())sum.animate([{transform:"scale(1)"},{transform:"scale(.96)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],{duration:380,easing:"ease-out"})});
+box.addEventListener("toggle",()=>{if(box.open&&!still())panel.animate([{opacity:0,transform:"translateY(-8px) scale(.9)"},{opacity:1,transform:"translateY(2px) scale(1.025)",offset:.6},{transform:"none"}],{duration:420,easing:"cubic-bezier(.25,.8,.25,1)"})})})();
+</script>
+<script>
+// exact routes drawn from a GPX file, kept on this device
+(()=>{let routes={};try{routes=JSON.parse(localStorage.jalanRoutes||"{}")}catch(e){}
+function km(p){let d=0;for(let i=1;i<p.length;i++){const r=Math.PI/180,[a,b]=p[i-1],[c,e]=p[i],h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((e-b)*r/2)**2;d+=12742*Math.asin(Math.sqrt(h))}return d}
+function svg(p){const k=Math.cos(p[0][0]*Math.PI/180),q=p.map(([a,b])=>[b*k,-a]),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,s=360/(Math.max(w,h)||1),pt=q.map(([a,b])=>[(a-x)*s+(400-w*s)/2,(b-y)*s+(400-h*s)/2]),dot=(v,c)=>`<circle cx="${v[0]}" cy="${v[1]}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+ return `<svg viewBox="0 0 400 400" role="img" aria-label="Trail route, north at top" style="width:100%;max-height:55vh;background:var(--bg);border-radius:20px"><polyline points="${pt.join(" ")}" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${dot(pt[0],"#1f9d55")}${dot(pt[pt.length-1],"#e5484d")}<text x="370" y="28" fill="var(--ink)" font-size="16">N↑</text></svg>`}
+const base=sheet;
+sheet=i=>{base(i);const t=T[i],p=routes[t.n],box=document.createElement("div");
+ box.innerHTML=`<h2>Route map</h2>${p?svg(p)+`<p>${km(p).toFixed(1)} km along this file. Green is the start, red is the end.</p>`:"<p>No route added yet.</p>"}<label class="btn" style="display:inline-block">${p?"Replace":"Add"} GPX route<input type="file" accept=".gpx" hidden></label><p role="alert"></p>`;
+ const d=$("sheet");d.insertBefore(box,d.querySelector("h2"));
+ box.querySelector("input").onchange=async e=>{const msg=box.querySelector('[role="alert"]');try{const x=new DOMParser().parseFromString(await e.target.files[0].text(),"text/xml");let pts=[...x.querySelectorAll("trkpt,rtept")].map(n=>[+n.getAttribute("lat"),+n.getAttribute("lon")]).filter(v=>v[0]&&v[1]);if(pts.length<2)throw 0;
+  const step=Math.ceil(pts.length/1500);pts=pts.filter((v,j)=>j%step==0||j==pts.length-1);routes[t.n]=pts;localStorage.jalanRoutes=JSON.stringify(routes);sheet(i)}catch(z){msg.textContent="Couldn’t read or save a route from that file."}}}})();
+</script>
+<style>
+dialog[open]{animation:sheetIn .45s cubic-bezier(.22,1.15,.36,1)}
+dialog[open]::backdrop{animation:fadeIn .35s ease}
+@keyframes sheetIn{from{opacity:0;transform:translateY(28px) scale(.95)}}
+@keyframes fadeIn{from{opacity:0}}
+html body dialog{background:color-mix(in srgb,var(--side) 82%,transparent);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid #ffffff55;box-shadow:inset 0 1px 1px #ffffffaa,0 24px 60px #0005;overscroll-behavior:contain}
+dialog form>b:first-child{display:block;font-size:24px;letter-spacing:-.01em;margin-bottom:16px}
+dialog label{margin:14px 0;font-size:13px;font-weight:600;color:var(--mute)}
+html body dialog input:not([type=file]),html body dialog select,html body dialog textarea{display:block;max-width:none;margin-top:6px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid #8883;border-radius:14px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;transition:border-color .2s,box-shadow .2s}
+html body dialog input:focus,html body dialog select:focus,html body dialog textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
+dialog form>.row:last-child{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:14px 20px;background:var(--side);border-top:1px solid #8883}
+dialog form>.row:last-child .btn{flex:1;padding:13px}
+dialog .btn{transition:transform .2s}dialog .btn:active{transform:scale(.96)}
+dialog .btn[type=button]{background:#8882;color:var(--ink)}
+.card{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.card.open:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}
+</style>
+<script>
+// Google map of the start point, where the host allows embeds (not inside claude.ai)
+(()=>{if(/claude|anthropic/.test(location.hostname)||!location.hostname)return;const base=sheet;sheet=i=>{base(i);const t=T[i],f=document.createElement("iframe");f.title="Google map of the start point";f.loading="lazy";f.src="https://www.google.com/maps?output=embed&q="+encodeURIComponent(t.where+", Singapore");f.style.cssText="width:100%;aspect-ratio:4/3;border:0;border-radius:20px;margin-top:12px";const d=$("sheet");d.insertBefore(f,d.querySelector(":scope>h2"))}})();
+</script>
+<script>
+// checkpoint route: no map files needed
+(()=>{let mine={};try{mine=JSON.parse(localStorage.jalanStops||"{}")}catch(e){}
+const START={"Southern Ridges":["Mount Faber Park","Henderson Waves","Telok Blangah Hill Park","HortPark","Kent Ridge Park"],"MacRitchie TreeTop Walk":["Windsor Nature Park","MacRitchie TreeTop Walk","Windsor Nature Park"],"Coney Island":["Coney Island Park West Entrance","Coney Island Park East Entrance"]};
+const base=sheet;
+sheet=i=>{base(i);const t=T[i],s=mine[t.n]||START[t.n]||[],box=document.createElement("div"),q=x=>encodeURIComponent(x+", Singapore");
+ const link=s.length>1&&`https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${q(s[0])}&destination=${q(s[s.length-1])}&waypoints=${s.slice(1,-1).map(q).join("%7C")}`;
+ box.innerHTML=`<h2>Checkpoints</h2>${s.map((x,j)=>`<div style="display:flex;gap:12px;align-items:stretch"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:var(--blue);margin-top:4px;flex:none"></span>${j<s.length-1?'<span style="width:3px;flex:1;background:var(--blue);opacity:.35"></span>':""}</div><div style="padding-bottom:18px">${esc(x)}</div></div>`).join("")||"<p>No checkpoints yet.</p>"}${link?`<p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${link}">Walk it in Google Maps</a></p>`:""}<details><summary style="cursor:pointer;color:var(--blue)">Edit checkpoints</summary><textarea rows="5" aria-label="Checkpoints, one per line" placeholder="One place per line, from start to end" style="width:100%">${esc(s.join("\n"))}</textarea><button class="btn">Save checkpoints</button></details>`;
+ const d=$("sheet");d.insertBefore(box,d.querySelector(":scope>h2"));
+ box.querySelector("button").onclick=()=>{mine[t.n]=box.querySelector("textarea").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,10);try{localStorage.jalanStops=JSON.stringify(mine)}catch(e){}sheet(i)}}})();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<button id="acct" class="btn" style="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6">Sign in</button>
+<button id="rev" class="btn" hidden style="position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:6">Review queue</button>
+<script>
+(()=>{
+const sb=supabase.createClient("https://xahpadivvspgpjxsmznz.supabase.co","sb_publishable_ki7xN4s63Ki39gtZulErAg_vVZh8cRc");
+let user=null;const admin=()=>user&&user.email.toLowerCase()=="minbryan77@gmail.com";
+const url=p=>sb.storage.from("media").getPublicUrl(p).data.publicUrl;
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const d=$("d"),done=`<form method="dialog"><div class="row"><button class="btn">Done</button></div></form>`;
+function say(t){d.innerHTML=`<p>${esc(t)}</p>`+done;if(!d.open)d.showModal()}
+window.can=t=>!!(t.id&&user&&(t.owner==user.id||admin()));
+window.mine=x=>!!(user&&(x.owner==user.id||admin()));
+let pending=[];
+async function load(){
+ try{const [tr,re,hz]=await Promise.all(["trails","reviews","hazards"].map(n=>sb.from(n).select("*").order("created_at",{ascending:false}).then(ok)));
+  for(let i=T.length-1;i>=0;i--)if(T[i].id)T.splice(i,1);
+  const all=tr.map(r=>({...r.data,id:r.id,n:r.name,owner:r.owner,status:r.status,paths:r.media,media:r.media.map(url),st:r.status=="pending"?"Waiting for approval":"Check NParks for closures",e:[]}));
+  pending=admin()?all.filter(t=>t.status=="pending"):[];
+  T.push(...all.filter(t=>!(admin()&&t.status=="pending")));
+  data.all=re.map(r=>({id:r.id,owner:r.owner,n:r.trail,date:new Date(r.created_at).toLocaleDateString("en-SG"),stars:r.stars,km:+r.km,text:r.body,paths:r.media,pics:r.media.map(url)}));
+  data.log=data.all.filter(x=>user&&x.owner==user.id);
+  data.haz=hz.map(h=>({id:h.id,owner:h.owner,n:h.trail,kind:h.kind,note:h.note,date:new Date(h.created_at).toLocaleDateString("en-SG")}));
+  $("rev").hidden=!admin();$("rev").textContent=`Review queue (${pending.length})`;draw();
+ }catch(e){say("Couldn’t load shared trails. "+e.message)}}
+async function upload(files){const out=[];
+ for(const f of files){const vid=f.type.startsWith("video"),body=vid?f:await (await fetch(await shrink(f))).blob();
+  const ext=vid?(f.type=="video/quicktime"?"mov":f.type=="video/webm"?"webm":"mp4"):"jpg",p=`${user.id}/${crypto.randomUUID()}.${ext}`;
+  ok(await sb.storage.from("media").upload(p,body,{contentType:vid?f.type:"image/jpeg"}));out.push(p)}
+ return out}
+const unfile=async p=>{if(p.length)ok(await sb.storage.from("media").remove(p))};
+function auth(){d.innerHTML=`<form><b>Sign in</b><p>Browsing is free. Sign in to add trails, review hikes and report hazards.</p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label><p id="err" role="alert"></p><div class="row"><button class="btn" value="in">Sign in</button><button class="btn" value="up">Create account</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
+ d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,c={email:f.email.value,password:f.pw.value};
+  const r=e.submitter&&e.submitter.value=="up"?await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(c);
+  if(r.error)$("err").textContent=r.error.message;else if(!r.data.session)say("Check your email and tap the confirmation link, then sign in.");else d.close()};
+ if(!d.open)d.showModal()}
+$("acct").onclick=()=>user?sb.auth.signOut():auth();
+function hook(submit){const form=d.querySelector("form");form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;
+ try{await submit(form.elements);d.close();await load()}catch(x){$("err")?$("err").textContent=x.message:say(x.message);btn.disabled=false}}}
+const add0=addForm;addForm=old=>{add0(old);hook(async f=>{
+ const n=f.n.value.trim(),files=[...f.media.files].slice(0,4);
+ if(files.some(x=>x.type.startsWith("video")&&x.size>15e6))throw Error("That video is over 15 MB.");
+ const paths=files.length?await upload(files):null;
+ const row={name:n,data:{where:f.where.value,level:f.level.value,km:f.km.value?f.km.value+" km":"",gain:f.gain.value,about:f.about.value,high:f.high.value,notes:f.notes.value},status:admin()?"approved":"pending",...(paths?{media:paths}:{})};
+ const r=old?await sb.from("trails").update(row).eq("id",old.id):await sb.from("trails").insert({...row,media:paths||[]});
+ if(r.error){await unfile(paths||[]);throw r.error}
+ if(old&&paths)await unfile(old.paths);
+ $("sheet").close();if(!admin())setTimeout(()=>say("Sent for approval. It appears for everyone once approved."),300)})};
+const open0=open;open=(kind,t)=>{open0(kind,t);if(kind!="review")return;hook(async f=>{
+ const paths=await upload([...f.pics.files].slice(0,3));
+ const r=await sb.from("reviews").insert({trail:t.n,stars:+f.stars.value,km:+f.km.value,body:f.text.value,media:paths});
+ if(r.error){await unfile(paths);throw r.error}view="Hike log";$("sheet").close()})};
+const haz0=hazard;hazard=i=>{haz0(i);hook(async f=>{ok(await sb.from("hazards").insert({trail:T[i].n,kind:f.kind.value,note:f.note.value}));$("sheet").close()})};
+async function removeTrail(t){
+ const rs=data.all.filter(x=>x.n==t.n);
+ await unfile([...t.paths,...rs.flatMap(x=>x.paths)]);
+ ok(await sb.from("reviews").delete().eq("trail",t.n));ok(await sb.from("hazards").delete().eq("trail",t.n));
+ ok(await sb.from("trails").delete().eq("id",t.id))}
+function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)$/.test(m)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
+$("rev").onclick=async()=>{await load();queue()};
+d.addEventListener("click",async e=>{const b=e.target.closest("[data-q]");if(!b)return;b.disabled=true;const t=pending[b.dataset.j];
+ try{if(b.dataset.q=="ok")ok(await sb.from("trails").update({status:"approved"}).eq("id",t.id));else await removeTrail(t);await load();queue()}catch(x){$("err").textContent=x.message}});
+// shared actions take over from the on-device ones
+window.addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
+ if(!user&&["add","review","haz","edit"].includes(a)){e.stopImmediatePropagation();auth();return}
+ if(!["del","rmr","rmh"].includes(a))return;e.stopImmediatePropagation();
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return}
+ const i=b.dataset.i;
+ try{if(a=="del"){await removeTrail(T[i]);$("sheet").close()}
+  else if(a=="rmr"){const x=data.all.find(x=>x.id==b.dataset.j);await unfile(x.paths);ok(await sb.from("reviews").delete().eq("id",x.id))}
+  else ok(await sb.from("hazards").delete().eq("id",b.dataset.j));
+  await load();if(a!="del")sheet(i)}catch(x){say(x.message)}},true);
+sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;$("acct").textContent=user?"Sign out":"Sign in";setTimeout(load,0)});
+})();
+</script>
+</body></html>
