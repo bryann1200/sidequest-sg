@@ -1,0 +1,2 @@
+// Google map of the start point, where the host allows embeds (not inside claude.ai)
+(()=>{if(/claude|anthropic/.test(location.hostname)||!location.hostname)return;const base=sheet;sheet=i=>{base(i);const t=T[i],f=document.createElement("iframe");f.title="Google map of the start point";f.loading="lazy";f.src="https://www.google.com/maps?output=embed&q="+encodeURIComponent(t.where+", Singapore");f.style.cssText="width:100%;aspect-ratio:4/3;border:0;border-radius:20px;margin-top:12px";const d=$("sheet");d.insertBefore(f,d.querySelector(":scope>h2"))}})();

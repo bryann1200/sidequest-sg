@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hike log · Jalan</title>
+<meta name="claude:search" content="A hiking side quest app for Singapore. Browse trail quests, add them to your hikes, mark them done and collect points. It has a sidebar and card gallery layout."><link rel="stylesheet" href="styles.css">
+</head><body>
+<nav id="nav" aria-label="Sections"></nav>
+<main><input id="q" type="search" placeholder="Search trails" aria-label="Search trails">
+<div class="row" id="f" style="margin-top:8px"><select id="fl" aria-label="Difficulty"><option value="">Difficulty: any</option><option value="Easy">Easy</option><option value="Moderate">Moderate</option><option value="Hard">Hard</option></select><select id="fk" aria-label="Distance"><option value="">Distance: any</option><option value="3">Up to 3 km</option><option value="8">Up to 8 km</option><option value="15">Up to 15 km</option></select><select id="fg" aria-label="Climb"><option value="">Climb: any</option><option value="100">Up to 100 m</option><option value="300">Up to 300 m</option></select></div><h1 id="h"></h1><p id="s"></p><div class="grid" id="g"></div></main>
+<dialog id="sheet" style="width:min(720px,94vw);height:90vh;max-height:90vh"></dialog>
+<dialog id="d"></dialog>
+<script src="app.js"></script>
+<script src="filters.js"></script>
+<canvas id="lens" aria-hidden="true"></canvas>
+<script src="glass.js"></script>
+<script src="weather.js"></script>
+<script src="filter-bounce.js"></script>
+<script src="route-maps.js"></script>
+<script src="google-map.js"></script>
+<script src="checkpoints.js"></script>
+<script src="landing.js"></script>
+<script src="sheets.js"></script>
+<script src="navigation.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<button id="acct" class="btn" style="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6">Sign in</button>
+<button id="rev" class="btn" hidden style="position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:6">Review queue</button>
+<script src="accounts.js"></script>
+</body></html>
