@@ -119,3 +119,8 @@ dialog#sheet.bye{transition:transform .28s cubic-bezier(.4,0,1,1),opacity .28s;t
 .card.open,.card[style]{background-color:#14462f!important}
 #sheet .media>*{aspect-ratio:auto;height:clamp(180px,34vh,320px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* faint 3D Singapore trail map behind every page */
+html{background:#fff!important}
+html body{background:transparent!important}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;background:url(background.svg) center 85%/max(100%,900px) auto no-repeat}
