@@ -15,10 +15,10 @@ const inEl=(o,t,l)=>l.some(([a,b,x,y])=>((o-a)/x)**2+((t-b)/y)**2<1);
 const inSG=(o,t)=>{let c=false;for(let i=0,j=SG.length-1;i<SG.length;j=i++){const[a,b]=SG[i],[d,e]=SG[j];if((b>t)!=(e>t)&&o<(d-a)*(t-b)/(e-b)+a)c=!c}return c};
 document.head.insertAdjacentHTML("beforeend",`<style>
 html::before{display:none!important}nav{z-index:5}
-html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--wall,none) center bottom/max(100%,900px) auto no-repeat;opacity:.16}
-#map3d{position:relative;height:86vh;height:86svh;margin-top:56px;overflow:hidden;background:linear-gradient(#fff,#dceef3 30%,#bfdde6)}
-#map3d canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-#map3d>p{position:absolute;left:0;right:0;top:45%;text-align:center;color:#14462f}
+#map3d{position:relative;height:72vh;height:72svh;margin-top:48px;overflow:hidden;border-radius:28px;background:radial-gradient(#f3e3bd,#c9a86a);box-shadow:inset 0 0 60px #6b451f66}
+#map3d canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#map3d>p{position:absolute;left:0;right:0;top:45%;text-align:center;color:#4a2f14}
+html body #map3d .pin{background:#f6e7c1ee;border:1.5px solid #6b451f;color:#3d2610;font-family:Georgia,serif}.pin::before{content:"✕ ";color:#a3271c;font-weight:900}
 .glassy{background:#ffffffb8;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid #fff9;box-shadow:inset 0 1px 1px #fff,0 8px 24px #0002;color:#111}
 #map3d .tools{position:absolute;right:14px;bottom:20px;display:flex;flex-direction:column;gap:8px}
 .tools button{width:44px;height:44px;border-radius:50%;font:600 18px -apple-system,sans-serif;cursor:pointer}
@@ -35,31 +35,41 @@ if(foot){credits.innerHTML=foot.innerHTML+"<br>Elevation: Mapzen terrain tiles (
 let R,scene,cam,loading,H,pins=[],yaw=0,dist=1,px=0,pz=0,p=0,now=-1,busy=false,wall=false;
 const W=(o,t)=>[(o-103.845)*1000,-(t-1.325)*1000];
 const NX=380,NY=250,O0=103.59,O1=104.10,T0=1.16,T1=1.485;
-const hAt=(o,t)=>{const i=Math.round((o-O0)/(O1-O0)*(NX-1)),j=Math.round((t-T0)/(T1-T0)*(NY-1));return H&&H[j*NX+i]>0?H[j*NX+i]:0},Y=h=>1.5+h*.09;
+const hAt=(o,t)=>{const i=Math.round((o-O0)/(O1-O0)*(NX-1)),j=Math.round((t-T0)/(T1-T0)*(NY-1));return H&&H[j*NX+i]>0?H[j*NX+i]:0},Y=h=>2+h*.16;
 async function heights(){const Z=12,n=2**Z,tx=o=>(o+180)/360*n,ty=t=>(1-Math.asinh(Math.tan(t*Math.PI/180))/Math.PI)/2*n;
  const x0=Math.floor(tx(O0)),x1=Math.floor(tx(O1)),y0=Math.floor(ty(T1)),y1=Math.floor(ty(T0)),c=document.createElement("canvas");c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const g=c.getContext("2d",{willReadFrequently:true}),jobs=[];
  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)jobs.push(new Promise((ok,no)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{g.drawImage(im,(x-x0)*256,(y-y0)*256);ok()};im.onerror=no;im.src=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`}));
  await Promise.all(jobs);const d=g.getImageData(0,0,c.width,c.height).data,out=new Float32Array(NX*NY);
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const o=O0+(O1-O0)*i/(NX-1),t=T0+(T1-T0)*j/(NY-1),k=(Math.floor((ty(t)-y0)*256)*c.width+Math.floor((tx(o)-x0)*256))*4,h=d[k]*256+d[k+1]+d[k+2]/256-32768;out[j*NX+i]=inSG(o,t)&&h>.6&&!inEl(o,t,LAKE)?h:-1}
+ for(let n=0;n<4;n++){const src=out.slice();for(let j=1;j<NY-1;j++)for(let i=1;i<NX-1;i++){const k=j*NX+i;if(src[k]<0)continue;let sum=0,c=0;for(const q of[k,k-1,k+1,k-NX,k+NX])if(src[q]>0){sum+=src[q];c++}out[k]=sum/c}}
  return out}
-function build(){const V=THREE.Vector3;scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xeaf6ff,0x4a6b45,.75));const sun=new THREE.DirectionalLight(0xfff0d0,.8);sun.position.set(-200,220,120);scene.add(sun);
- const geo=new THREE.PlaneGeometry((O1-O0)*1000,(T1-T0)*1000,NX-1,NY-1),a=geo.attributes.position,col=new Float32Array(NX*NY*3),c=new THREE.Color();
- for(let k=0;k<NX*NY;k++){const i=k%NX,j=NY-1-Math.floor(k/NX),o=O0+(O1-O0)*i/(NX-1),t=T0+(T1-T0)*j/(NY-1),h=H[j*NX+i],land=h>0;
-  a.setZ(k,land?Y(h):-3);const n=Math.sin(i*12.9+j*78.2)*.5+.5;
-  if(!land)c.setHex(0x5f9fb5);else if(inEl(o,t,FOREST))c.setHSL(.31,.42,.24+n*.05);else if(h<3)c.setHSL(.12,.3,.68);else c.setHSL(h>40?.28:.23,h>15?.36:.14,.52+n*.08-Math.min(h,120)/600);
-  c.toArray(col,k*3)}
- geo.setAttribute("color",new THREE.BufferAttribute(col,3));geo.computeVertexNormals();const land=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));land.rotation.x=-Math.PI/2;land.position.set(W((O0+O1)/2,0)[0],0,W(0,(T0+T1)/2)[1]);scene.add(land);
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,1200),new THREE.MeshPhongMaterial({color:0x6fb4c9,shininess:80,specular:0x99bbcc,transparent:true,opacity:.86}));sea.rotation.x=-Math.PI/2;sea.position.y=.4;scene.add(sea);
- let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,D=new THREE.Object3D();
- // instancing keeps thousands of trees and blocks light to draw
- const scatter=(geom,count,pick,place,color)=>{const m=new THREE.InstancedMesh(geom,new THREE.MeshLambertMaterial(),count);let k=0;for(let tries=0;k<count&&tries<count*30;tries++){const[o,t]=pick(),h=hAt(o,t);if(!h||!inSG(o,t))continue;const[x,z]=W(o,t);place(D,x,Y(h),z);D.updateMatrix();m.setMatrixAt(k,D.matrix);m.setColorAt(k,color(c));k++}m.count=k;scene.add(m)};
- const anywhere=()=>[O0+rnd()*(O1-O0),T0+rnd()*(T1-T0)],woods=()=>{const[a,b,x,y]=FOREST[Math.floor(rnd()*rnd()*FOREST.length)],r=Math.sqrt(rnd()),q=rnd()*6.283;return[a+Math.cos(q)*x*r,b+Math.sin(q)*y*r]};
- const tree=(d,x,y,z)=>{const s=.55+rnd()*.7;d.position.set(x,y+s,z);d.scale.set(s,s*(1+rnd()*.6),s);d.rotation.set(0,rnd()*6,0)},leaf=c=>c.setHSL(.27+rnd()*.09,.45+rnd()*.15,.2+rnd()*.14);
- scatter(new THREE.IcosahedronGeometry(1.15,1),9000,woods,tree,leaf);scatter(new THREE.ConeGeometry(.8,2.4,7),2500,woods,tree,leaf);scatter(new THREE.IcosahedronGeometry(.8,0),3500,anywhere,tree,leaf);
- scatter(new THREE.BoxGeometry(1,1,1),3200,()=>{for(;;){const q=anywhere();if(!inEl(...q,FOREST))return q}},(d,x,y,z)=>{const h=.7+rnd()*rnd()*4;d.position.set(x,y+h/2,z);d.scale.set(1.6+rnd()*2.4,h,.8);d.rotation.set(0,rnd()*3.14,0)},c=>c.setHSL(.08,.18,.76+rnd()*.18));
+// hand-drawn parchment skin: tints, ink contours, coast ripples, trail lines
+function skin(){const w=1520,h=1000,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d"),img=g.createImageData(w,h),d=img.data;
+ const at=(x,y)=>{const i=x/(w-1)*(NX-1),j=(1-y/(h-1))*(NY-1),a=Math.min(NX-2,i|0),b=Math.min(NY-2,j|0),u=i-a,v=j-b,q=(m,n)=>Math.max(0,H[n*NX+m]);return q(a,b)*(1-u)*(1-v)+q(a+1,b)*u*(1-v)+q(a,b+1)*(1-u)*v+q(a+1,b+1)*u*v};
+ const G=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)G[y*w+x]=at(x,y);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x,e=G[k],l=G[k-1]??e,u=G[k-w]??e,land=e>.3,stain=Math.sin(x*.013+Math.sin(y*.021)*2)*Math.sin(y*.017+x*.004)*9+((x*73+y*151)%17)-8;
+  let col=land?[232-Math.min(e,90)*.75,208-Math.min(e,90)*.95,158-Math.min(e,90)*.9]:[205,190,146];
+  if(land){const shade=Math.max(-22,Math.min(22,(e-l+e-u)*7));col=col.map(v=>v+shade);if(Math.floor(e/9)!=Math.floor(l/9)||Math.floor(e/9)!=Math.floor(u/9))col=[138,98,52]}
+  if(land!=(l>.3)||land!=(u>.3))col=[70,44,20];
+  else if(!land)for(const r of[6,13,22])if((G[k-r]>.3)!=(G[k+r]>.3)&&y%3)col=[158,134,94];
+  d.set([col[0]+stain,col[1]+stain,col[2]+stain,255],k*4)}
+ g.putImageData(img,0,0);const X=o=>(o-O0)/(O1-O0)*w,Z=t=>(1-(t-T0)/(T1-T0))*h;
+ g.strokeStyle="#6b451f22";g.lineWidth=1;for(let o=103.6;o<104.1;o+=.05){g.beginPath();g.moveTo(X(o),0);g.lineTo(X(o),h);g.stroke()}for(let t=1.2;t<1.48;t+=.05){g.beginPath();g.moveTo(0,Z(t));g.lineTo(w,Z(t));g.stroke()}
+ g.strokeStyle="#a3271c";g.lineWidth=4;g.setLineDash([11,8]);g.lineCap="round";for(const tr of[[[103.820,1.271],[103.812,1.278],[103.800,1.280],[103.790,1.287],[103.784,1.292]],[[103.827,1.360],[103.813,1.352],[103.805,1.344],[103.819,1.346],[103.827,1.360]],[[103.913,1.410],[103.924,1.411],[103.937,1.411]]]){g.beginPath();tr.forEach(([o,t],i)=>i?g.lineTo(X(o),Z(t)):g.moveTo(X(o),Z(t)));g.stroke()}g.setLineDash([]);
+ g.fillStyle="#4a2f14";g.textAlign="center";g.font="italic 700 54px Georgia,serif";g.fillText("Singapore",X(103.69),Z(1.215));g.font="italic 24px Georgia,serif";g.fillText("Strait of Johor",X(103.66),Z(1.465));g.fillText("Singapore Strait",X(103.96),Z(1.25));
+ g.save();g.translate(X(104.04),Z(1.21));g.strokeStyle="#4a2f14";g.lineWidth=2;g.beginPath();g.arc(0,0,42,0,7);g.stroke();for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,-58);g.lineTo(10,0);g.lineTo(-10,0);g.fill()}g.font="700 22px Georgia";g.fillText("N",0,-66);g.restore();
+ window.mapSkin=c;return c}
+function build(){scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xfff6df,0x8a6a40,.8));const sun=new THREE.DirectionalLight(0xffe8b8,.55);sun.position.set(-220,200,100);scene.add(sun);
+ const gw=(O1-O0)*1000,gh=(T1-T0)*1000,geo=new THREE.PlaneGeometry(gw,gh,NX-1,NY-1),a=geo.attributes.position;
+ for(let k=0;k<NX*NY;k++){const h=H[(NY-1-Math.floor(k/NX))*NX+k%NX];a.setZ(k,h>0?Y(h):0)}geo.computeVertexNormals();
+ const tex=new THREE.CanvasTexture(skin());tex.anisotropy=R.capabilities?R.capabilities.getMaxAnisotropy():1;
+ const cx=W((O0+O1)/2,0)[0],cz=W(0,(T0+T1)/2)[1],land=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex}));land.rotation.x=-Math.PI/2;land.position.set(cx,0,cz);scene.add(land);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(gw+6,9,gh+6),new THREE.MeshLambertMaterial({color:0x8a6233}));slab.position.set(cx,-4.7,cz);scene.add(slab);
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,D=new THREE.Object3D(),trees=new THREE.InstancedMesh(new THREE.ConeGeometry(.9,2.6,6),new THREE.MeshLambertMaterial({color:0x5d6b34}),2200);let n=0;
+ for(let tries=0;n<2200&&tries<40000;tries++){const[fx,fy,rx,ry]=FOREST[Math.floor(rnd()*FOREST.length)],r=Math.sqrt(rnd()),q=rnd()*6.283,o=fx+Math.cos(q)*rx*r,t=fy+Math.sin(q)*ry*r,h=hAt(o,t);if(!h)continue;const[x,z]=W(o,t),k=.6+rnd()*.6;D.position.set(x,Y(h)+1.2*k,z);D.scale.set(k,k,k);D.updateMatrix();trees.setMatrixAt(n++,D.matrix)}trees.count=n;scene.add(trees);
  cam=new THREE.PerspectiveCamera(32,1,1,6000)}
 function render(){if(!cam)return;const w=sec.clientWidth,h=sec.clientHeight;if(!w)return;const s=R.getSize(new THREE.Vector2());if(s.x!=w||s.y!=h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- const pitch=(89.5-49*p)*Math.PI/180,turn=yaw-.25*p,r=(820/Math.min(1.7,cam.aspect))*dist*(1.12-.12*p);
+ const pitch=(68-25*p)*Math.PI/180,turn=yaw-.18*p,r=(820/Math.min(1.7,cam.aspect))*dist*(1.12-.12*p);
  cam.position.set(px+Math.sin(turn)*Math.cos(pitch)*r,Math.sin(pitch)*r,pz+Math.cos(turn)*Math.cos(pitch)*r);cam.lookAt(px,0,pz);R.render(scene,cam);place()}
 // nearby trails share one pill until zoomed in
 function place(){pins.forEach(e=>e.remove());pins=[];const groups=[],w=sec.clientWidth,h=sec.clientHeight;
@@ -70,16 +80,19 @@ function place(){pins.forEach(e=>e.remove());pins=[];const groups=[],w=sec.clien
 function tick(){now=now<0?p:now+(target-now)*.11;if(Math.abs(target-now)<.002)now=target;p=now;render();busy=now!=target;if(busy)requestAnimationFrame(tick)}
 let target=0;const kick=()=>{if(cam&&!busy){busy=true;requestAnimationFrame(tick)}};
 function start(){if(loading)return;const lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js";s.onload=ok;s.onerror=no;document.head.append(s)});
- loading=Promise.all([lib,heights()]).then(([,h])=>{H=h;R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));sec.prepend(R.domElement);sec.querySelector(":scope>p").remove();build();controls(R.domElement);wallpaper();kick()})
+ loading=Promise.all([lib,heights()]).then(([,h])=>{H=h;R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));sec.prepend(R.domElement);sec.querySelector(":scope>p").remove();build();controls(R.domElement);kick()})
  .catch(()=>{loading=null;const m=sec.querySelector(":scope>p");if(m)m.textContent="The map couldn’t load. Check your connection and scroll again."})}
-// a still of the model becomes the soft page wallpaper
-function wallpaper(){if(wall||!sec.clientWidth)return;const keep=p;p=.8;render();try{document.documentElement.style.setProperty("--wall",`url(${R.domElement.toDataURL("image/png")})`);wall=true}catch(e){}p=keep;render()}
-function controls(cv){const f=new Map();cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);f.set(e.pointerId,[e.clientX,e.clientY])};
+function controls(cv){const f=new Map();let vx=0,vz=0,coast=0;
+ const clamp=()=>{px=Math.max(-220,Math.min(220,px));pz=Math.max(-160,Math.min(160,pz));dist=Math.max(.15,Math.min(1.3,dist))};
+ let queued=false;const paint=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render()})}};
+ const glide=()=>{px+=vx;pz+=vz;vx*=.9;vz*=.9;clamp();render();coast=Math.abs(vx)+Math.abs(vz)>.15?requestAnimationFrame(glide):0};
+ for(const ev of["touchmove","gesturestart","gesturechange"])cv.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ cv.onpointerdown=e=>{cancelAnimationFrame(coast);vx=vz=0;cv.setPointerCapture(e.pointerId);f.set(e.pointerId,[e.clientX,e.clientY])};
  cv.onpointermove=e=>{const a=f.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];
-  if(f.size==1)yaw-=(b[0]-a[0])*.006;else{const o=[...f].find(([id])=>id!=e.pointerId)[1];dist=Math.max(.15,Math.min(1.3,dist*(Math.hypot(a[0]-o[0],a[1]-o[1])/(Math.hypot(b[0]-o[0],b[1]-o[1])||1))));
-   const k=.45*dist,dx=(b[0]-a[0])*k,dy=(b[1]-a[1])*k;px=Math.max(-220,Math.min(220,px-dx*Math.cos(yaw)-dy*Math.sin(yaw)));pz=Math.max(-160,Math.min(160,pz+dx*Math.sin(yaw)-dy*Math.cos(yaw)))}
-  f.set(e.pointerId,b);render()};
- cv.onpointerup=cv.onpointercancel=e=>f.delete(e.pointerId)}
+  if(f.size==1){const k=1.35*dist*(820/Math.min(1.7,cam.aspect))/820*700/cv.clientWidth*Math.min(1.7,cam.aspect)/1.4,dx=(b[0]-a[0])*k,dy=(b[1]-a[1])*k;vx=-dx*Math.cos(yaw)-dy*Math.sin(yaw);vz=dx*Math.sin(yaw)-dy*Math.cos(yaw);px+=vx;pz+=vz}
+  else{const o=[...f].find(([id])=>id!=e.pointerId)[1],before=Math.hypot(a[0]-o[0],a[1]-o[1]),after=Math.hypot(b[0]-o[0],b[1]-o[1])||1;dist*=before/after;let turn=Math.atan2(b[1]-o[1],b[0]-o[0])-Math.atan2(a[1]-o[1],a[0]-o[0]);if(Math.abs(turn)<1)yaw+=turn;vx=vz=0}
+  clamp();f.set(e.pointerId,b);paint()};
+ cv.onpointerup=cv.onpointercancel=e=>{f.delete(e.pointerId);if(!f.size&&Math.abs(vx)+Math.abs(vz)>.5)glide()}}
 sec.querySelector(".tools").onclick=e=>{const a=e.target.closest("[data-m]")?.dataset.m;if(!a)return;if(a=="in")dist=Math.max(.15,dist*.7);if(a=="out")dist=Math.min(1.3,dist/.7);if(a=="l")yaw-=.6;if(a=="r")yaw+=.6;if(a=="0"){yaw=px=pz=0;dist=1}render()};
 // the sidebar selector glides to Trails when the trail list scrolls into view
 function spy(){if(view!="Home")return;const nav=$("nav"),name=$("h").getBoundingClientRect().top<innerHeight*.55?"Trails":"Home",b=nav.querySelector(`[data-v="${name}"]`),pill=nav.querySelector(".pill");
