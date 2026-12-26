@@ -7,7 +7,19 @@ const d=$("d"),done=`<form method="dialog"><div class="row"><button class="btn">
 function say(t){d.innerHTML=`<p>${esc(t)}</p>`+done;if(!d.open)d.showModal()}
 window.can=t=>!!(t.id&&user&&(t.owner==user.id||admin()));
 window.mine=x=>!!(user&&(x.owner==user.id||admin()));
-let pending=[];
+let pending=[],sync;
+const save0=save;save=()=>{const r=save0();if(user){clearTimeout(sync);sync=setTimeout(async()=>{const x=await sb.auth.updateUser({data:{saved:data.saved,done:data.done,party:data.party}});if(x.error)say("Couldn’t save to your account. "+x.error.message)},400)}return r};
+const sheet0=sheet;sheet=i=>{sheet0(i);const at=$("sheet").querySelector('[data-a="save"]');if(at)at.insertAdjacentHTML("afterend",`<button class="btn" data-a="done" data-i="${i}">${data.done.includes(T[i].n)?"Completed ✓":"Mark completed"}</button>`)};
+const lib=()=>window.L?Promise.resolve():new Promise((yes,no)=>{document.head.insertAdjacentHTML("beforeend",'<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">');const c=document.createElement("script");c.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";c.onload=yes;c.onerror=no;document.head.append(c)});
+function picker(old){const where=d.querySelector('[name="where"]');where.parentNode.firstChild.textContent="Entry road or area";where.placeholder="e.g. Rifle Range Road";
+ where.parentNode.insertAdjacentHTML("afterend",`<label>How to get in (optional)<textarea name="enter" rows="3" placeholder="Landmarks, where to turn, what the entrance looks like"></textarea></label><label>Start point (optional, puts your trail on the map)<input name="pin" placeholder="Paste coordinates or a Google Maps link"></label><div class="row"><a class="btn" id="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/@1.3521,103.8198,12z">Find in Google Maps</a></div><p>In Google Maps, press and hold the spot, copy the numbers and paste them above. Or tap the map below.</p><div id="pick" style="height:240px;border-radius:16px;overflow:hidden"></div><input type="hidden" name="lat"><input type="hidden" name="lng">`);
+ const f=d.querySelector("form").elements;let map,mark;
+ where.oninput=()=>d.querySelector("#gm").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(where.value+", Singapore");
+ const set=(a,b,move)=>{f.lat.value=a.toFixed(6);f.lng.value=b.toFixed(6);if(!map)return;mark?mark.setLatLng([a,b]):mark=L.circleMarker([a,b],{radius:9,color:"#fff",weight:3,fillColor:"#1f7a45",fillOpacity:1}).addTo(map);if(move)map.setView([a,b],16)};
+ f.pin.oninput=()=>{const v=f.pin.value,x=v.match(/!3d(1\.\d+)!4d(10[34]\.\d+)/)||v.match(/(1\.[1-4]\d*)\s*,\s*(10[34]\.\d+)/);f.lat.value=f.lng.value="";if(x){f.pin.setCustomValidity("");set(+x[1],+x[2],true)}else{if(mark){mark.remove();mark=null}f.pin.setCustomValidity(v?"Paste Singapore coordinates like 1.3521, 103.8198. Short links don’t include them.":"")}};
+ if(old){f.enter.value=old.enter||"";if(old.lat){f.pin.value=old.lat+", "+old.lng;f.lat.value=old.lat;f.lng.value=old.lng}}
+ lib().then(()=>{const el=d.querySelector("#pick");if(!el)return;map=L.map(el).setView([1.3521,103.8198],11);L.tileLayer("https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png",{minZoom:11,maxZoom:19,attribution:'<a href="https://www.onemap.gov.sg/">OneMap</a> © Singapore Land Authority'}).addTo(map);
+  map.on("click",e=>{f.pin.value=e.latlng.lat.toFixed(6)+", "+e.latlng.lng.toFixed(6);f.pin.setCustomValidity("");set(e.latlng.lat,e.latlng.lng)});setTimeout(()=>{map.invalidateSize();if(f.lat.value)set(+f.lat.value,+f.lng.value,true)},500)}).catch(()=>{const el=d.querySelector("#pick");if(el)el.textContent="Map couldn’t load. Paste coordinates instead."})}
 async function load(){
  try{const [tr,re,hz]=await Promise.all(["trails","reviews","hazards"].map(n=>sb.from(n).select("*").order("created_at",{ascending:false}).then(ok)));
   for(let i=T.length-1;i>=0;i--)if(T[i].id)T.splice(i,1);
@@ -33,11 +45,11 @@ function auth(){d.innerHTML=`<form><b>Sign in</b><p>Browsing is free. Sign in to
 $("acct").onclick=()=>user?sb.auth.signOut():auth();
 function hook(submit){const form=d.querySelector("form");form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;
  try{await submit(form.elements);d.close();await load()}catch(x){$("err")?$("err").textContent=x.message:say(x.message);btn.disabled=false}}}
-const add0=addForm;addForm=old=>{add0(old);hook(async f=>{
+const add0=addForm;addForm=old=>{add0(old);picker(old);hook(async f=>{
  const n=f.n.value.trim(),files=[...f.media.files].slice(0,4);
  if(files.some(x=>x.type.startsWith("video")&&x.size>15e6))throw Error("That video is over 15 MB.");
  const paths=files.length?await upload(files):null;
- const row={name:n,data:{where:f.where.value,level:f.level.value,km:f.km.value?f.km.value+" km":"",gain:f.gain.value,about:f.about.value,high:f.high.value,notes:f.notes.value},status:admin()?"approved":"pending",...(paths?{media:paths}:{})};
+ const row={name:n,data:{where:f.where.value,enter:f.enter.value,lat:f.lat.value,lng:f.lng.value,level:f.level.value,km:f.km.value?f.km.value+" km":"",gain:f.gain.value,about:f.about.value,high:f.high.value,notes:f.notes.value},status:admin()?"approved":"pending",...(paths?{media:paths}:{})};
  const r=old?await sb.from("trails").update(row).eq("id",old.id):await sb.from("trails").insert({...row,media:paths||[]});
  if(r.error){await unfile(paths||[]);throw r.error}
  if(old&&paths)await unfile(old.paths);
@@ -52,13 +64,14 @@ async function removeTrail(t){
  await unfile([...t.paths,...rs.flatMap(x=>x.paths)]);
  ok(await sb.from("reviews").delete().eq("trail",t.n));ok(await sb.from("hazards").delete().eq("trail",t.n));
  ok(await sb.from("trails").delete().eq("id",t.id))}
-function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)$/.test(m)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
+function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${t.lat?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.lat+","+t.lng)}">Check start point</a><br>`:""}${esc(t.enter||"")}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)$/.test(m)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
 $("rev").onclick=async()=>{await load();queue()};
 d.addEventListener("click",async e=>{const b=e.target.closest("[data-q]");if(!b)return;b.disabled=true;const t=pending[b.dataset.j];
  try{if(b.dataset.q=="ok")ok(await sb.from("trails").update({status:"approved"}).eq("id",t.id));else await removeTrail(t);await load();queue()}catch(x){$("err").textContent=x.message}});
 // shared actions take over from the on-device ones
 window.addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
- if(!user&&["add","review","haz","edit"].includes(a)){e.stopImmediatePropagation();auth();return}
+ if(!user&&["add","review","haz","edit","save","done","invite","see"].includes(a)){e.stopImmediatePropagation();auth();return}
+ if(a=="done"){e.stopImmediatePropagation();const n=T[b.dataset.i].n,j=data.done.indexOf(n);j<0?data.done.push(n):data.done.splice(j,1);save();draw();sheet(b.dataset.i);return}
  if(!["del","rmr","rmh"].includes(a))return;e.stopImmediatePropagation();
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return}
  const i=b.dataset.i;
@@ -66,5 +79,7 @@ window.addEventListener("click",async e=>{const b=e.target.closest("button[data-
   else if(a=="rmr"){const x=data.all.find(x=>x.id==b.dataset.j);await unfile(x.paths);ok(await sb.from("reviews").delete().eq("id",x.id))}
   else ok(await sb.from("hazards").delete().eq("id",b.dataset.j));
   await load();if(a!="del")sheet(i)}catch(x){say(x.message)}},true);
-sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;$("acct").textContent=user?"Sign out":"Sign in";setTimeout(load,0)});
+sb.auth.onAuthStateChange((ev,s)=>{const was=user&&user.id;user=s&&s.user;const meta=(user&&user.user_metadata)||{};
+  if(ev=="USER_UPDATED"&&was==(user&&user.id))return;
+  data.saved=meta.saved||[];data.done=meta.done||[];data.party=meta.party||[];$("acct").textContent=user?"Sign out":"Sign in";setTimeout(load,0)});
 })();
