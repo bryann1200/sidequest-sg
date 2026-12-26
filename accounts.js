@@ -37,7 +37,7 @@ async function upload(files){const out=[];
   ok(await sb.storage.from("media").upload(p,body,{contentType:vid?f.type:"image/jpeg"}));out.push(p)}
  return out}
 const unfile=async p=>{if(p.length)ok(await sb.storage.from("media").remove(p))};
-function auth(){d.innerHTML=`<form><b>Sign in</b><p>Browsing is free. Sign in to add trails, review hikes and report hazards.</p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label><p id="err" role="alert"></p><div class="row"><button class="btn" value="in">Sign in</button><button class="btn" value="up">Create account</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
+function auth(){if($("sheet").open)$("sheet").close();if($("d").open)$("d").close();view="Account";draw();return;d.innerHTML=`<form><b>Sign in</b><p>Browsing is free. Sign in to add trails, review hikes and report hazards.</p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label><p id="err" role="alert"></p><div class="row"><button class="btn" value="in">Sign in</button><button class="btn" value="up">Create account</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
  d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,c={email:f.email.value,password:f.pw.value};
   const r=e.submitter&&e.submitter.value=="up"?await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(c);
   if(r.error)$("err").textContent=r.error.message;else if(!r.data.session)say("Check your email and tap the confirmation link, then sign in.");else d.close()};
@@ -79,6 +79,25 @@ window.addEventListener("click",async e=>{const b=e.target.closest("button[data-
   else if(a=="rmr"){const x=data.all.find(x=>x.id==b.dataset.j);await unfile(x.paths);ok(await sb.from("reviews").delete().eq("id",x.id))}
   else ok(await sb.from("hazards").delete().eq("id",b.dataset.j));
   await load();if(a!="del")sheet(i)}catch(x){say(x.message)}},true);
+// account page replaces the floating buttons
+document.head.insertAdjacentHTML("beforeend",`<style>#acct,#rev{display:none!important}
+#account{max-width:380px;margin:8vh auto;text-align:center}
+#account .avatar{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#45c47c,#14663f);color:#fff;font-size:30px;box-shadow:inset 0 1px 2px #fff9,0 12px 28px #14663f55}
+#account h1{margin:0 0 6px}
+#account input{display:block;width:100%;max-width:none;margin-top:12px;padding:15px 20px;border-radius:999px;background:#ffffffb0!important;border:1px solid #0000001a!important;box-shadow:inset 0 1px 1px #fff,0 8px 24px #14462f14!important;font-size:16px}
+#account .btn{display:block;width:100%;margin-top:12px;padding:15px}
+#account .soft{background:#ffffffa0;color:var(--ink);border:1px solid #0000000f;box-shadow:inset 0 1px 1px #fff,0 8px 24px #14462f1a}
+#account::before{content:"";position:fixed;z-index:-1;width:60vmin;height:60vmin;border-radius:50%;background:#8fe0b855;filter:blur(70px);top:10%;left:40%}</style>`);
+const acc=document.createElement("section");acc.id="account";document.querySelector("main").append(acc);let shown="";
+function account(){const key=[user&&user.id,pending.length,data.saved.length,(data.done||[]).length].join();if(key==shown)return;shown=key;
+ acc.innerHTML=user?`<div class="avatar">${esc(user.email[0].toUpperCase())}</div><h1>Your account</h1><p>${esc(user.email)}</p><p>${data.saved.length} saved · ${(data.done||[]).length} completed</p>${admin()?`<button class="btn" data-acc="queue">Review queue (${pending.length})</button>`:""}<button class="btn soft" data-acc="out">Sign out</button>`
+ :`<div class="avatar">⛰</div><h1>Sign in</h1><p>Save trails, mark hikes, write reviews and plan parties.</p><form><input name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required><input name="pw" type="password" autocomplete="current-password" minlength="8" placeholder="Password" aria-label="Password" required><button class="btn" value="in">Sign in</button><button class="btn soft" value="up">Create account</button><p role="alert"></p></form>`;
+ const form=acc.querySelector("form");if(form)form.onsubmit=async e=>{e.preventDefault();const f=form.elements,c={email:f.email.value,password:f.pw.value},msg=form.querySelector('[role="alert"]');
+  const r=e.submitter&&e.submitter.value=="up"?await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+"/"}}):await sb.auth.signInWithPassword(c);
+  msg.textContent=r.error?r.error.message:r.data&&r.data.session?"":"Check your email, tap the confirmation link, then sign in."}}
+acc.onclick=e=>{const b=e.target.closest("[data-acc]");if(b)(b.dataset.acc=="out"?$("acct"):$("rev")).click()};
+const drawAcc=draw;draw=()=>{drawAcc();const on=view=="Account";acc.style.display=on?"":"none";if(on)account()};
+$("q").oninput=draw;view=location.pathname.endsWith("account.html")||location.pathname.endsWith("/account")?"Account":view;draw();
 sb.auth.onAuthStateChange((ev,s)=>{const was=user&&user.id;user=s&&s.user;const meta=(user&&user.user_metadata)||{};
   if(ev=="USER_UPDATED"&&was==(user&&user.id))return;
   data.saved=meta.saved||[];data.done=meta.done||[];data.party=meta.party||[];$("acct").textContent=user?"Sign out":"Sign in";setTimeout(load,0)});

@@ -5,5 +5,5 @@ const label=()=>{const n=sels.filter(s=>s.value).length;sum.textContent=`Filter$
 sels.forEach(s=>s.addEventListener("change",label));
 clear.onclick=()=>{sels.forEach(s=>s.value="");label();draw()};
 document.addEventListener("pointerdown",e=>{if(!box.contains(e.target))box.open=false});
-const d0=draw;draw=()=>{d0();const show=view=="Trails"||view=="My hikes";f.style.display=show?"":"none";if(!show)box.open=false};
+const d0=draw;draw=()=>{d0();const show=view=="Trails"||view=="My hikes"||view=="Home";f.style.display=show?"":"none";if(!show)box.open=false};
 $("q").oninput=draw;label();draw()})();

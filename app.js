@@ -19,12 +19,12 @@ function sheet(i){const t=T[i],r=(data.all||[]).filter(x=>x.n==t.n),d=$("sheet")
  if(!d.open)d.showModal()}
 function draw(){
  const L=data.log,km=L.reduce((a,x)=>a+x.km,0),k=$("q").value.toLowerCase();
- const I={Home:"M3 11l9-8 9 8M5 10v10h14V10",Trails:"M3 20l6-12 4 7 3-4 5 9z","My hikes":"M6 3h12v18l-6-4-6 4z","Hike log":"M6 3h12v18H6zM9 8h6M9 12h6",Party:"M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-7 12-7 12 0M17 8v6M14 11h6",Badges:"M12 15a6 6 0 100-12 6 6 0 000 12zM9 14l-2 7 5-3 5 3-2-7"};
+ const I={Home:"M3 11l9-8 9 8M5 10v10h14V10",Trails:"M3 20l6-12 4 7 3-4 5 9z","My hikes":"M6 3h12v18l-6-4-6 4z","Hike log":"M6 3h12v18H6zM9 8h6M9 12h6",Party:"M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-7 12-7 12 0M17 8v6M14 11h6",Badges:"M12 15a6 6 0 100-12 6 6 0 000 12zM9 14l-2 7 5-3 5 3-2-7",Account:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-8 16-8 16 0"};
  $("nav").innerHTML=Object.keys(I).map(v=>`<button data-v="${v}" aria-pressed="${view==v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[v]}"/></svg>${v}</button>`).join("");
- $("h").textContent=view;
+ $("h").textContent=view=="Home"?"Trails":view;
  $("s").textContent=`${L.length} hikes logged, ${+km.toFixed(1)} km`;
  let h="";
- if(view=="Trails"||view=="My hikes")h=(view=="Trails"?`<button class="btn" data-a="add" style="grid-column:1/-1;justify-self:start">＋ Add trail</button>`:"")+([...T].sort((a,b)=>pop(b)-pop(a)).map(t=>{const i=T.indexOf(t);return t.n.toLowerCase().includes(k)&&fits(t)&&(view=="Trails"||data.saved.includes(t.n))?trail(t,i):""}).join("")||empty("No trails here yet."));
+ if(view=="Trails"||view=="My hikes"||view=="Home")h=(view!="My hikes"?`<button class="btn" data-a="add" style="grid-column:1/-1;justify-self:start">＋ Add trail</button>`:"")+([...T].sort((a,b)=>pop(b)-pop(a)).map(t=>{const i=T.indexOf(t);return t.n.toLowerCase().includes(k)&&fits(t)&&(view!="My hikes"||data.saved.includes(t.n))?trail(t,i):""}).join("")||empty("No trails here yet."));
  if(view=="Hike log")h=L.filter(x=>x.n.toLowerCase().includes(k)).map(x=>card(`<div><b>${esc(x.n)}</b><small>${x.date}, ${x.km} km, ${"★".repeat(x.stars)}</small></div><div>${esc(x.text)}</div><div class="row pics">${x.pics.map(p=>`<img src="${p}" alt="Hike photo">`).join("")}</div>`)).join("")||empty("Review a hike with a photo and it appears here.");
  if(view=="Party")h=data.party.map((x,j)=>plan(x,`<button data-a="see" data-i="${j}">Get share card</button><button data-a="rmp" data-i="${j}">Delete</button>`)).join("")||empty("Open a trail to create an invite.");
  if(view=="Badges")h=[["🥾","First steps","Log 1 hike",L.length,1],["📸","Trail photographer","Share 5 photos",L.reduce((a,x)=>a+x.pics.length,0),5],["📏","10 km club","Hike 10 km",km,10],["🎉","Party starter","Plan 1 group hike",data.party.length,1]].map(([i,n,d,v,g])=>card(`<div style="font-size:40px;${v>=g?"":"filter:grayscale(1);opacity:.4"}">${i}</div><div><b>${n}</b><small>${d}: ${v>=g?"earned":+v.toFixed(1)+" of "+g}</small></div>`)).join("");
