@@ -19,7 +19,7 @@ html::before{display:none!important}nav{z-index:5}
 #peaks{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#peaks div{position:absolute}#peaks canvas{display:block;animation:hover 11s ease-in-out infinite alternate}@keyframes hover{to{transform:translate(3px,-6px) rotate(.8deg)}}@media(prefers-reduced-motion:reduce){#peaks canvas{animation:none}}
 #map3d canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 #map3d>p{position:absolute;left:0;right:0;top:45%;text-align:center;color:#4a2f14}
-html body #map3d .pin{background:#f6e7c1ee;border:1.5px solid #6b451f;color:#3d2610;font-family:Georgia,serif}.pin::before{content:"✕ ";color:#a3271c;font-weight:900}
+.pin::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f7a45;margin-right:7px}
 .glassy{background:#ffffffb8;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid #fff9;box-shadow:inset 0 1px 1px #fff,0 8px 24px #0002;color:#111}
 #map3d .tools{position:absolute;right:14px;bottom:20px;display:flex;flex-direction:column;gap:8px}
 .tools button{width:44px;height:44px;border-radius:50%;font:600 18px -apple-system,sans-serif;cursor:pointer}
@@ -53,22 +53,22 @@ function skin(){const w=1520,h=1000,c=document.createElement("canvas");c.width=w
  const G=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)G[y*w+x]=at(x,y);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x,e=G[k],l=G[k-1]??e,u=G[k-w]??e,land=e>.3,stain=Math.sin(x*.013+Math.sin(y*.021)*2)*Math.sin(y*.017+x*.004)*9+((x*73+y*151)%17)-8;
   const wet=land&&inEl(O0+(O1-O0)*x/(w-1),T1-(T1-T0)*y/(h-1),LAKE);
-  const ramp=[[0,[226,201,142]],[5,[196,183,112]],[18,[150,158,84]],[45,[140,112,62]],[120,[104,72,42]]];let n=1;while(n<4&&e>ramp[n][0])n++;const[a0,c0]=ramp[n-1],[a1,c1]=ramp[n],f=Math.max(0,Math.min(1,(e-a0)/(a1-a0)));let col=c0.map((v,i)=>v+(c1[i]-v)*f);
-  if(land){const shade=Math.max(-45,Math.min(45,(e-l+e-u)*14));col=col.map(v=>v+shade);if(Math.floor(e/10)!=Math.floor(l/10)||Math.floor(e/10)!=Math.floor(u/10))col=col.map(v=>v*.68);if(wet)col=[84,132,140]}
-  if(land!=(l>.3)||land!=(u>.3))col=[70,44,20];
-  d.set([col[0]+stain,col[1]+stain,col[2]+stain,land?255:0],k*4)}
+   const ramp=[[0,[214,246,232]],[5,[170,232,205]],[18,[108,204,164]],[45,[66,170,130]],[120,[36,128,98]]];let n=1;while(n<4&&e>ramp[n][0])n++;const[a0,c0]=ramp[n-1],[a1,c1]=ramp[n],f=Math.max(0,Math.min(1,(e-a0)/(a1-a0)));let col=c0.map((v,i)=>v+(c1[i]-v)*f),alpha=0;
+  if(land){const shade=Math.max(-30,Math.min(55,(e-l+e-u)*14));col=col.map(v=>v+shade);alpha=188;if(Math.floor(e/10)!=Math.floor(l/10)||Math.floor(e/10)!=Math.floor(u/10)){col=[255,255,255];alpha=215}if(wet){col=[92,184,226];alpha=215}}
+  if(land&&(!(l>.3)||!(u>.3)||!(G[k+3]>.3)||!(G[k+w*3]>.3))){col=[255,255,255];alpha=255}
+  d.set([col[0],col[1],col[2],alpha],k*4)}
  g.putImageData(img,0,0);const X=o=>(o-O0)/(O1-O0)*w,Z=t=>(1-(t-T0)/(T1-T0))*h;
  g.strokeStyle="#a3271c";g.lineWidth=4;g.setLineDash([11,8]);g.lineCap="round";for(const tr of[[[103.820,1.271],[103.812,1.278],[103.800,1.280],[103.790,1.287],[103.784,1.292]],[[103.827,1.360],[103.813,1.352],[103.805,1.344],[103.819,1.346],[103.827,1.360]],[[103.913,1.410],[103.924,1.411],[103.937,1.411]]]){g.beginPath();tr.forEach(([o,t],i)=>i?g.lineTo(X(o),Z(t)):g.moveTo(X(o),Z(t)));g.stroke()}g.setLineDash([]);
- g.textAlign="center";g.font="italic 700 21px Georgia,serif";g.lineWidth=5;g.strokeStyle="#f6e7c1";g.fillStyle="#3d2610";
+ g.textAlign="center";g.font="700 20px -apple-system,sans-serif";g.lineWidth=5;g.strokeStyle="#ffffffdd";g.fillStyle="#0f3d2c";
  for(const[n,o,t]of[["Bukit Timah",103.776,1.353],["Western Wilds",103.690,1.390],["Pulau Ubin",103.962,1.411],["Pulau Tekong",104.045,1.400],["Sentosa",103.828,1.250],["Southern Ridges",103.800,1.268]]){g.strokeText(n,X(o),Z(t));g.fillText(n,X(o),Z(t))}
  window.mapSkin=c;return c}
 function build(){scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xfff6df,0x8a6a40,.8));const sun=new THREE.DirectionalLight(0xffe8b8,.55);sun.position.set(-220,200,100);scene.add(sun);
  const gw=(O1-O0)*1000,gh=(T1-T0)*1000,geo=new THREE.PlaneGeometry(gw,gh,NX-1,NY-1),a=geo.attributes.position;
  for(let k=0;k<NX*NY;k++){const h=H[(NY-1-Math.floor(k/NX))*NX+k%NX];a.setZ(k,h>0?Y(h):0)}geo.computeVertexNormals();
  const tex=new THREE.CanvasTexture(skin());tex.anisotropy=R.capabilities?R.capabilities.getMaxAnisotropy():1;
- const cx=W((O0+O1)/2,0)[0],cz=W(0,(T0+T1)/2)[1],land=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5}));land.rotation.x=-Math.PI/2;land.position.set(cx,0,cz);scene.add(land);
- for(let n=1;n<=5;n++){const edge=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,color:n<5?0x7a5630:0x4f361c,transparent:true,alphaTest:.5}));edge.rotation.x=-Math.PI/2;edge.position.set(cx,-n*1.1,cz);scene.add(edge)}
- let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,D=new THREE.Object3D(),trees=new THREE.InstancedMesh(new THREE.ConeGeometry(.9,2.6,6),new THREE.MeshLambertMaterial({color:0x5d6b34}),2200);let n=0;
+ const cx=W((O0+O1)/2,0)[0],cz=W(0,(T0+T1)/2)[1],land=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({map:tex,transparent:true,alphaTest:.2,shininess:110,specular:0xbfe9ff}));land.rotation.x=-Math.PI/2;land.position.set(cx,0,cz);scene.add(land);
+ for(let n=1;n<=5;n++){const edge=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,color:n<5?0xbdeedc:0x4fbf9a,transparent:true,opacity:n<5?.16:.5,depthWrite:false,alphaTest:.05}));edge.rotation.x=-Math.PI/2;edge.position.set(cx,-n*1.1,cz);scene.add(edge)}
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,D=new THREE.Object3D(),trees=new THREE.InstancedMesh(new THREE.ConeGeometry(.9,2.6,6),new THREE.MeshPhongMaterial({color:0x1f8a5c,transparent:true,opacity:.78,shininess:90,specular:0xffffff}),2200);let n=0;
  for(let tries=0;n<2200&&tries<40000;tries++){const[fx,fy,rx,ry]=FOREST[Math.floor(rnd()*FOREST.length)],r=Math.sqrt(rnd()),q=rnd()*6.283,o=fx+Math.cos(q)*rx*r,t=fy+Math.sin(q)*ry*r,h=hAt(o,t);if(!h)continue;const[x,z]=W(o,t),k=.6+rnd()*.6;D.position.set(x,Y(h)+1.2*k,z);D.scale.set(k,k,k);D.updateMatrix();trees.setMatrixAt(n++,D.matrix)}trees.count=n;scene.add(trees);
  cam=new THREE.PerspectiveCamera(32,1,1,6000)}
 function render(){if(!cam)return;const w=sec.clientWidth,h=sec.clientHeight;if(!w)return;const s=R.getSize(new THREE.Vector2());if(s.x!=w||s.y!=h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
