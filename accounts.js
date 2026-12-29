@@ -11,6 +11,15 @@ let pending=[],sync;
 const save0=save;save=()=>{const r=save0();if(user){clearTimeout(sync);sync=setTimeout(async()=>{const x=await sb.auth.updateUser({data:{saved:data.saved,done:data.done,party:data.party}});if(x.error)say("Couldn’t save to your account. "+x.error.message)},400)}return r};
 const sheet0=sheet;sheet=i=>{sheet0(i);const at=$("sheet").querySelector('[data-a="save"]');if(at)at.insertAdjacentHTML("afterend",`<button class="btn" data-a="done" data-i="${i}">${data.done.includes(T[i].n)?"Completed ✓":"Mark completed"}</button>`)};
 const lib=()=>window.L?Promise.resolve():new Promise((yes,no)=>{document.head.insertAdjacentHTML("beforeend",'<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">');const c=document.createElement("script");c.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";c.onload=yes;c.onerror=no;document.head.append(c)});
+function steps(){const form=d.querySelector("form"),title=form.querySelector("b"),end=form.querySelector(":scope>.row:last-child"),save=end.querySelector(".btn:not([type])"),err=form.querySelector("#err");
+ const pages=[["The basics","Name it and say where it is."],["How to get there","Both are optional."],["About the hike","A short description is enough."]].map(([h,t])=>{const p=document.createElement("div");p.innerHTML=`<p><b>${h}</b><br>${t}</p>`;return p});
+ let at=0;for(const el of[...form.children]){if(el==title||el==end||el==err)continue;const n=el.querySelector&&el.querySelector("[name]")?.name;if(n=="enter")at=1;if(n=="level")at=0;if(n=="km")at=2;pages[at].append(el)}
+ title.insertAdjacentHTML("afterend",'<div id="bar" style="display:flex;gap:6px;margin-bottom:8px"><i></i><i></i><i></i></div>');form.querySelector("#bar").after(...pages);
+ const make=(text,fn)=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=text;b.onclick=fn;return b};let now=0;
+ const show=k=>{now=k;pages.forEach((p,i)=>p.style.display=i==k?"":"none");[...form.querySelector("#bar").children].forEach((x,i)=>x.style.cssText=`flex:1;height:5px;border-radius:9px;background:${i<=k?"var(--blue)":"#8884"}`);back.style.display=k?"":"none";next.style.display=k<2?"":"none";save.style.display=k<2?"none":"";d.scrollTop=0;dispatchEvent(new Event("resize"))};
+ const ok=()=>[...pages[now].querySelectorAll("input,select,textarea")].every(x=>x.reportValidity());
+ const back=make("Back",()=>show(now-1)),next=make("Next",()=>{if(ok())show(now+1)});end.prepend(back,next);
+ form.onkeydown=e=>{if(e.key=="Enter"&&e.target.tagName=="INPUT"&&now<2){e.preventDefault();next.click()}};show(0)}
 function picker(old){const where=d.querySelector('[name="where"]');where.parentNode.firstChild.textContent="Entry road or area";where.placeholder="e.g. Rifle Range Road";
  where.parentNode.insertAdjacentHTML("afterend",`<label>How to get in (optional)<textarea name="enter" rows="3" placeholder="Landmarks, where to turn, what the entrance looks like"></textarea></label><label>Start point (optional, puts your trail on the map)<input name="pin" placeholder="Paste coordinates or a Google Maps link"></label><div class="row"><a class="btn" id="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/@1.3521,103.8198,12z">Find in Google Maps</a></div><p>In Google Maps, press and hold the spot, copy the numbers and paste them above. Or tap the map below.</p><div id="pick" style="height:240px;border-radius:16px;overflow:hidden"></div><input type="hidden" name="lat"><input type="hidden" name="lng">`);
  const f=d.querySelector("form").elements;let map,mark;
@@ -45,7 +54,7 @@ function auth(){if($("sheet").open)$("sheet").close();if($("d").open)$("d").clos
 $("acct").onclick=()=>user?sb.auth.signOut():auth();
 function hook(submit){const form=d.querySelector("form");form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;
  try{await submit(form.elements);d.close();await load()}catch(x){$("err")?$("err").textContent=x.message:say(x.message);btn.disabled=false}}}
-const add0=addForm;addForm=old=>{add0(old);picker(old);hook(async f=>{
+const add0=addForm;addForm=old=>{add0(old);picker(old);steps();hook(async f=>{
  const n=f.n.value.trim(),files=[...f.media.files].slice(0,4);
  if(files.some(x=>x.type.startsWith("video")&&x.size>15e6))throw Error("That video is over 15 MB.");
  const paths=files.length?await upload(files):null;
